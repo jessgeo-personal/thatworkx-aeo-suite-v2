@@ -33,6 +33,7 @@ const Dashboard = ({ user: userProp, onLogout: onLogoutProp }) => {
   const [guideModalTab, setGuideModalTab] = useState('howto');
   const [showFairUseModal, setShowFairUseModal] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
+  const [loading, setLoading] = useState(!initialResult);
   const [user, setUser] = useState(userProp); // Initialize from prop
   const [usage, setUsage] = useState(result?.usage || null); // Track usage separately
   // Around line 22, with other state declarations
@@ -54,9 +55,43 @@ const Dashboard = ({ user: userProp, onLogout: onLogoutProp }) => {
           if (data.usage) {
             setUsage(data.usage);
           }
+          
+          // If we don't have an initial result, fetch the latest analysis from history!
+          if (!result) {
+            const historyResponse = await fetch(`${API_URL}/api/analyses`, {
+              credentials: 'include'
+            });
+            if (historyResponse.ok) {
+              const historyData = await historyResponse.json();
+              if (historyData.success && historyData.analyses && historyData.analyses.length > 0) {
+                const latest = historyData.analyses[0];
+                setResult({
+                  url: latest.url,
+                  targetKeywords: latest.targetKeywords || [],
+                  overallScore: latest.overallScore,
+                  overallGrade: latest.overallGrade || (latest.overallScore >= 90 ? 'A' : latest.overallScore >= 80 ? 'B' : latest.overallScore >= 70 ? 'C' : latest.overallScore >= 60 ? 'D' : 'F'),
+                  analyzers: {
+                    technicalFoundation: latest.technicalFoundation,
+                    contentStructure: latest.contentStructure,
+                    pageLevelEEAT: latest.pageLevelEEAT,
+                    queryMatch: latest.queryMatch,
+                    aiVisibility: latest.aiVisibility,
+                    robotsTxt: latest.robotsTxt,
+                    markdownFiles: latest.markdownFiles,
+                    siteLevelEEAT: latest.siteLevelEEAT
+                  },
+                  processingTime: latest.processingTime,
+                  createdAt: latest.createdAt
+                });
+                setAnalysisId(latest._id);
+              }
+            }
+          }
         }
       } catch (error) {
         console.error('Failed to fetch user:', error);
+      } finally {
+        setLoading(false);
       }
     };
     fetchUserAndUsage();
@@ -106,13 +141,13 @@ const Dashboard = ({ user: userProp, onLogout: onLogoutProp }) => {
   // Fallback redirect if no result is found (e.g. on direct page reload)
   // But allow subscription success/cancel parameters to be processed first
   useEffect(() => {
-    if (!result && !location.search.includes('subscription=')) {
+    if (!loading && !result && !location.search.includes('subscription=')) {
       const timer = setTimeout(() => {
         navigate('/', { replace: true });
       }, 500); // Small delay to allow potential state hydration
       return () => clearTimeout(timer);
     }
-  }, [result, location.search, navigate]);
+  }, [loading, result, location.search, navigate]);
 
   // Logout handler
   const handleLogout = async () => {
@@ -130,6 +165,18 @@ const Dashboard = ({ user: userProp, onLogout: onLogoutProp }) => {
     }
   };
 
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-dark-950 flex flex-col items-center justify-center p-4">
+        <div className="text-center">
+          <RefreshCw className="w-12 h-12 text-primary-500 animate-spin mx-auto mb-4" />
+          <h2 className="text-xl font-bold text-white mb-2">Loading Dashboard...</h2>
+          <p className="text-dark-400 mb-6">Retrieving your latest AEO analysis data.</p>
+        </div>
+      </div>
+    );
+  }
+
   if (!result) {
     return (
       <div className="min-h-screen bg-dark-950 flex flex-col items-center justify-center p-4">
@@ -137,12 +184,6 @@ const Dashboard = ({ user: userProp, onLogout: onLogoutProp }) => {
           <RefreshCw className="w-12 h-12 text-primary-500 animate-spin mx-auto mb-4" />
           <h2 className="text-xl font-bold text-white mb-2">Redirecting...</h2>
           <p className="text-dark-400 mb-6">No analysis data found. Returning to the homepage.</p>
-          <button
-            onClick={() => navigate('/')}
-            className="px-6 py-2 bg-dark-800 hover:bg-dark-700 text-white font-medium rounded-lg transition-colors border border-dark-700"
-          >
-            Go Back Now
-          </button>
         </div>
       </div>
     );

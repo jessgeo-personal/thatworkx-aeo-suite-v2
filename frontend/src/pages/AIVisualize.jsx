@@ -624,7 +624,7 @@ Extraction Failed: 0 Bytes of Static Text.
       <AuthModal
         isOpen={showAuthModal}
         onClose={() => setShowAuthModal(false)}
-        onAuthSuccess={handleAuthSuccess}
+        onSuccess={handleAuthSuccess}
       />
     </div>
   );
