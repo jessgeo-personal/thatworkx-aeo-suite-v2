@@ -3,7 +3,8 @@ import {
   getAnalyzerImportance, 
   getGroupDisplayName, 
   getGroupDescription,
-  formatFindingValue
+  formatFindingValue,
+  reconstructFreePages
 } from './helpers';
 
 describe('Helpers Utility (Source & Spotlight Rebrand)', () => {
@@ -71,6 +72,24 @@ describe('Helpers Utility (Source & Spotlight Rebrand)', () => {
 
     it('returns empty string for unknown groups', () => {
       expect(getGroupDescription('unknown')).toBe('');
+    });
+  });
+
+  describe('reconstructFreePages', () => {
+    it('reconstructs pages correctly for root domain scans', () => {
+      const result = reconstructFreePages('https://example.com');
+      expect(result).toHaveLength(3);
+      expect(result[0].path).toBe('/');
+      expect(result[1].path).toBe('/about');
+      expect(result[2].path).toBe('/blog');
+    });
+
+    it('reconstructs pages correctly for subpage scans', () => {
+      const result = reconstructFreePages('https://example.com/blog/article-1');
+      expect(result).toHaveLength(3);
+      expect(result[0].path).toBe('/blog/article-1');
+      expect(result[1].path).toBe('/');
+      expect(result[2].path).toBe('/blog');
     });
   });
 });

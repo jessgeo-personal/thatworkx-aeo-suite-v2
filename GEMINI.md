@@ -5,6 +5,7 @@
 * **Core App:** aeo.thatworkx.com (Web App Platform)
 * **Business Context of App:** Building Content Optimization tools for Answer Engines like chatGPT, Claude, Gemini, perplexity and so on serving content creators, marketers, and web developers.
 * **Target User:** Content creators, marketers, web developers, creative agencies, product marketers, and automated systems that create content that should be referenced by Answer Engines.
+* **AI Visualize Tier Limits (Free Tier):** The public free tier scanner is limited to auditing the first 3 pages of a website plus AI-specific routing directories (robots.txt, llms.txt, ai-context.md). Remaining pages are locked under the free tier. Full site auditing and deep analyzers (Page-level and Site-level E-E-A-T, PDF export, etc.) require upgrading to the Pro or Enterprise bundle.
 
 ## 🛠 Tech Stack & Environment
 * **Frontend:** React 19, Vite, Tailwind CSS.

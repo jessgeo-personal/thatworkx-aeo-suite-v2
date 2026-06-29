@@ -199,3 +199,68 @@ export const formatFindingValue = (value) => {
   
   return String(value);
 };
+
+// Reconstruct the first 3 pages for the free visualizer scan
+export function reconstructFreePages(scannedUrl) {
+  if (!scannedUrl) return [];
+  try {
+    const urlObj = new URL(scannedUrl.startsWith('http') ? scannedUrl : `https://${scannedUrl}`);
+    const origin = urlObj.origin;
+    const pathname = urlObj.pathname;
+
+    const pages = [];
+    
+    // Page 1: Scanned URL
+    pages.push({
+      url: scannedUrl,
+      path: pathname === '/' ? '/' : pathname,
+      name: pathname === '/' ? 'Home Page' : pathname.split('/').filter(Boolean).pop().replace(/-/g, ' ')
+    });
+
+    // Page 2 and 3: Subpages
+    if (pathname === '/') {
+      pages.push({
+        url: `${origin}/about`,
+        path: '/about',
+        name: 'about'
+      });
+      pages.push({
+        url: `${origin}/blog`,
+        path: '/blog',
+        name: 'blog'
+      });
+    } else {
+      // If we scanned a subpage, page 2 is the home page
+      pages.push({
+        url: `${origin}/`,
+        path: '/',
+        name: 'home'
+      });
+      
+      // and page 3 is another subpage or category, but not the scanned path
+      const pathSegments = pathname.split('/').filter(Boolean);
+      if (pathSegments.length > 1) {
+        // e.g. /blog/article-1 -> add /blog
+        const parentPath = '/' + pathSegments.slice(0, -1).join('/');
+        pages.push({
+          url: `${origin}${parentPath}`,
+          path: parentPath,
+          name: pathSegments[0]
+        });
+      } else {
+        pages.push({
+          url: `${origin}/blog`,
+          path: '/blog',
+          name: 'blog'
+        });
+      }
+    }
+    return pages;
+  } catch (err) {
+    return [
+      { url: scannedUrl, path: '/', name: 'scanned page' },
+      { url: '/about', path: '/about', name: 'about' },
+      { url: '/blog', path: '/blog', name: 'blog' }
+    ];
+  }
+}

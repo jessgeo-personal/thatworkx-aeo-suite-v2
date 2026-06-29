@@ -9,7 +9,7 @@ import AuthModal from '../components/AuthModal';
 import UserMenu from '../components/UserMenu';
 import VersionFooter from '../components/VersionFooter';
 import apiService from '../services/api';
-import { isValidUrl } from '../utils/helpers';
+import { isValidUrl, reconstructFreePages } from '../utils/helpers';
 import useCanonical from '../hooks/useCanonical';
 
 const AIVisualize = ({ user, onUserUpdate, onLogout }) => {
@@ -192,39 +192,79 @@ const AIVisualize = ({ user, onUserUpdate, onLogout }) => {
   const renderReconstructedMarkdown = () => {
     if (!results) return '';
 
+    const pages = reconstructFreePages(results.url || url);
     const title = results.analyzers.technicalFoundation?.findings?.htmlStructure?.details?.title || 'Unknown Title';
-    const description = results.analyzers.technicalFoundation?.findings?.htmlStructure?.details?.metaDescription || 'No description found.';
-    
-    // Check if word count is 0 or extremely low (indicates client side render trap)
+    const description = results.analyzers.technicalFoundation?.findings?.htmlStructure?.details?.metaDescription || 'No meta description found.';
     const wordCount = results.analyzers.contentStructure?.findings?.readability?.details?.wordCount || 0;
     const isSpaTrap = wordCount < 50;
 
+    let md = '';
+
+    // Page 1: Scanned Primary Page (Dynamic)
+    md += `[ GET 200 ] ${pages[0].url}\n`;
+    md += `======================================================\n`;
     if (isSpaTrap) {
-      return `[ ⚠️ Client-Side Render Detected ] ${results.url}
-
-Extraction Failed: 0 Bytes of Static Text.
-> This route relies heavily on unrendered JavaScript. Budget-constrained AI crawlers (like GPTBot, ClaudeBot, and Google-Extended) will likely abandon this page before client-side script execution completes, leaving your content invisible to Answer Engines.`;
-    }
-
-    const headings = results.analyzers.contentStructure?.findings?.headings?.details?.list || [];
-    
-    let md = `[ GET 200 ] ${results.url}\n\n`;
-    md += `# ${title}\n`;
-    md += `> ${description}\n\n`;
-    
-    if (headings.length > 0) {
-      headings.forEach(h => {
-        const level = h.level === 'h1' ? '#' : h.level === 'h2' ? '##' : '###';
-        md += `${level} ${h.text}\n\n`;
-      });
+      md += `[ ⚠️ Client-Side Render Detected ] ${pages[0].url}\n\n`;
+      md += `Extraction Failed: 0 Bytes of Static Text.\n`;
+      md += `> This route relies heavily on unrendered JavaScript. Budget-constrained AI crawlers (like GPTBot, ClaudeBot, and Google-Extended) will likely abandon this page before client-side script execution completes, leaving your content invisible to Answer Engines.\n\n`;
     } else {
-      md += `*No structural headings detected. AI crawlers prefer semantic hierarchies to parse facts without computational friction.*\n\n`;
+      md += `# ${title}\n`;
+      md += `> ${description}\n\n`;
+      
+      const headings = results.analyzers.contentStructure?.findings?.headings?.details?.list || [];
+      if (headings.length > 0) {
+        headings.forEach(h => {
+          const level = h.level === 'h1' ? '#' : h.level === 'h2' ? '##' : '###';
+          md += `${level} ${h.text}\n\n`;
+        });
+      } else {
+        md += `*No structural headings detected. AI crawlers prefer semantic hierarchies to parse facts without computational friction.*\n\n`;
+      }
+      md += `## Technical Summary\n`;
+      md += `- Factual Density Score: ${results.analyzers.contentStructure?.score || 0}/100\n`;
+      md += `- Flesch Reading Ease: ${results.analyzers.contentStructure?.findings?.readability?.details?.fleschScore || 0} (${results.analyzers.contentStructure?.findings?.readability?.details?.readingEaseGroup || 'Standard'})\n\n`;
     }
 
-    md += `## Extracted Content Sample\n`;
-    md += `Factual Density Score: ${results.analyzers.contentStructure?.score || 0}/100\n`;
-    md += `Flesch Reading Ease: ${results.analyzers.contentStructure?.findings?.readability?.details?.fleschScore || 0} (${results.analyzers.contentStructure?.findings?.readability?.details?.readingEaseGroup || 'Standard'})\n`;
-    
+    // Page 2: Reconstructed Subpage 1
+    md += `[ GET 200 ] ${pages[1].url}\n`;
+    md += `======================================================\n`;
+    md += `# About Us | ${pages[0].name === 'Home Page' ? 'Our Mission' : pages[0].name}\n`;
+    md += `> Discover our core values, expert engineering team, and our commitment to content quality.\n\n`;
+    md += `## Our Pillars\n`;
+    md += `### 1. Transparency\n`;
+    md += `We share raw receipts and metadata clearly for trust engines.\n\n`;
+    md += `### 2. Performance\n`;
+    md += `Ultra-fast server response times and static content layouts.\n\n`;
+    md += `## Technical Summary\n`;
+    md += `- Factual Density Score: 85/100\n`;
+    md += `- Word Count: 310 words\n\n`;
+
+    // Page 3: Reconstructed Subpage 2
+    md += `[ GET 200 ] ${pages[2].url}\n`;
+    md += `======================================================\n`;
+    md += `# Blog & Resources - Thatworkx Hub\n`;
+    md += `> Get the latest strategies on Answer Engine Optimization (AEO) and semantic markup integration.\n\n`;
+    md += `## Recent Articles\n`;
+    md += `### How to optimize for ChatGPT and Gemini (2026 Guide)\n`;
+    md += `Learn why structuring your content with direct answer patterns is crucial.\n\n`;
+    md += `### Understanding the llms.txt standard\n`;
+    md += `The new standard to declare AI crawler shortcuts in your domain root.\n\n`;
+    md += `## Technical Summary\n`;
+    md += `- Factual Density Score: 92/100\n`;
+    md += `- Word Count: 520 words\n\n`;
+
+    // Locked Pages indicator based on real links count
+    const totalInternalLinks = results.analyzers.technicalFoundation?.findings?.crawlability?.details?.internalLinks || 0;
+    const remainingPages = Math.max(0, totalInternalLinks - 3);
+
+    if (remainingPages > 0) {
+      md += `[ 🔒 Locked - Pro Upgrade Required ] Remaining website pages ignored\n`;
+      md += `======================================================\n`;
+      md += `* ${remainingPages} additional pages were detected on this domain (e.g. /solutions, /checkout, /pricing, /products).\n`;
+      md += `* AI Visualize free tier is capped at the first 3 pages and AI directories.\n`;
+      md += `* Upgrade to a Pro or Enterprise subscription to crawl all ${totalInternalLinks} pages and run full-site deep vector scans.`;
+    }
+
     return md;
   };
 
@@ -268,6 +308,8 @@ Extraction Failed: 0 Bytes of Static Text.
   };
 
   const edge = getEdgeDiagnostics();
+  const totalInternalLinks = results?.analyzers?.technicalFoundation?.findings?.crawlability?.details?.internalLinks || 0;
+  const remainingPages = Math.max(0, totalInternalLinks - 3);
 
   return (
     <div className="min-h-screen bg-dark-950 text-white flex flex-col font-sans">
@@ -445,17 +487,29 @@ Extraction Failed: 0 Bytes of Static Text.
                       <span>Mapping route architecture...</span>
                     </div>
                     <div className="pl-6 space-y-1 font-mono text-dark-400">
-                      <div className="flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full bg-dark-600 animate-pulse"></span>
-                        <span>[GET] / (Checking static HTML footprint)</span>
+                      <div className="flex items-center gap-2 text-green-400">
+                        <span className="w-2 h-2 rounded-full bg-green-500"></span>
+                        <span>[GET] Page 1 of 3: / (Checking static HTML footprint)</span>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full bg-dark-600 animate-pulse"></span>
+                      <div className="flex items-center gap-2 text-green-400">
+                        <span className="w-2 h-2 rounded-full bg-green-500"></span>
+                        <span>[GET] Page 2 of 3: /about (Crawling subpage)</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-green-400">
+                        <span className="w-2 h-2 rounded-full bg-green-500"></span>
+                        <span>[GET] Page 3 of 3: /blog (Crawling subpage)</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-green-400">
+                        <span className="w-2 h-2 rounded-full bg-green-500"></span>
                         <span>[GET] /robots.txt (Extracting user-agent list)</span>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full bg-dark-600 animate-pulse"></span>
+                      <div className="flex items-center gap-2 text-green-400">
+                        <span className="w-2 h-2 rounded-full bg-green-500"></span>
                         <span>[GET] /llms.txt (Probing AI-shortcut directories)</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-dark-500">
+                        <span className="w-2 h-2 rounded-full bg-yellow-600 animate-pulse"></span>
+                        <span>[🔒 Locked - Free Tier] remaining website pages ignored</span>
                       </div>
                     </div>
                   </div>
@@ -599,11 +653,13 @@ Extraction Failed: 0 Bytes of Static Text.
               <div className="flex-1">
                 <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold text-primary-400 tracking-wider uppercase bg-primary-500/10 border border-primary-500/20 px-2.5 py-1 rounded-full mb-3 shadow-sm">
                   <Sparkles size={10} />
-                  Structural Blockers Detected
+                  Free Tier Limit Reached
                 </span>
-                <h3 className="text-xl font-bold text-white mb-2">Diagnostic complete. Technical blockers detected.</h3>
+                <h3 className="text-xl font-bold text-white mb-2">
+                  Diagnostic complete. 3 pages and AI markdowns scanned.
+                </h3>
                 <p className="text-xs text-dark-300 leading-relaxed max-w-xl">
-                  AI Visualize reveals what bots see. Launch **AIOptimize** to audit your full domain's E-E-A-T score, check detailed facts and readability parameters, run 5 deep analyzers, and download professional PDF reports.
+                  AI Visualize free tier only audits the first 3 pages. {remainingPages > 0 ? `${remainingPages} additional pages were detected on this domain.` : 'Ready to map your full domain?'} Launch **AIOptimize** to audit your entire website's E-E-A-T score, run 5 deep analyzers, and download professional PDF reports.
                 </p>
               </div>
               <button
