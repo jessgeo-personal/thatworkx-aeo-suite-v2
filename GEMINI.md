@@ -46,6 +46,7 @@ Relevance: Query Match (Extra/0%)
 * **Goal:** Ensure 0% regression and 100% feature coverage.
 * **Task:** Write a failing test for every new function before implementation.
 * **Command:** Run `npm test` after every 'Green' phase to verify logic.
+* **Visual Verification:** For any UI/UX changes, run `npm run test:visual` in the frontend directory to run the visual regression checks and catch layout/overlap issues.
 * **Documentation Requirement:** Every new feature MUST include a corresponding update or new file in `.gemini/docs/` explaining its logic, status indicators (✅/❌/⚠️), and AEO impact.
 * **Regression Mandate:** Before committing, you MUST complete all relevant steps in `.gemini/docs/REGRESSION_CHECKLIST.md` to ensure no core functionality is broken.
 
@@ -141,3 +142,7 @@ Relevance: Query Match (Extra/0%)
 
 ## 🛡️ Visual Quality Controls
 - For every UI/UX layout file alteration, you MUST automatically run browser visual capture passes. Inspect the captured UI screenshots before and after execution to check for CSS overlaps, broken responsiveness, or element truncation.
+- **Automated Visual Regression:** We use Playwright for visual testing.
+  - Run `npm run test:visual` in the `frontend` folder to boot the app locally and execute the screenshot diff test suite.
+  - Run `npm run test:visual:update` to update baseline screenshots when layout changes are explicitly approved.
+  - Baseline images are kept in `frontend/tests/visual/baselines/` and diff results are stored in `frontend/tests/visual/diffs/`.
