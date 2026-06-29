@@ -1,0 +1,94 @@
+{
+  "title": "AEO Quick Start Guide",
+  "subtitle": "Build your Golden Record and Own the Spotlight",
+  "audience": "For Creators, Brand Managers, and Business Owners",
+  "sections": [
+    {
+      "title": "How-To: Build Authority in 3 Steps",
+      "subsections": [
+        {
+          "title": "Step 1: Open the Front Door (Discovery)",
+          "content": [
+            {
+              "type": "text",
+              "text": "Use the Discovery Pillar to ensure AI bots like GPTBot and ClaudeBot aren't blocked. If they can't find your site, you can't be cited."
+            },
+            {
+              "type": "text",
+              "text": "Action: Verify your robots.txt allows AI crawlers and add a machine-readable summary (ai-context.md) to give bots a factual shortcut."
+            }
+          ]
+        },
+        {
+          "title": "Step 2: Perfect the Expertise (Clarity)",
+          "content": [
+            {
+              "type": "text",
+              "text": "Use the Clarity Pillar to fix your content structure. AI engines hate guessing; they want facts they can easily parse."
+            },
+            {
+              "type": "text",
+              "text": "Action: Ensure your headings (H1-H4) are logical and your JSON-LD schema is complete. This prevents AI from 'hallucinating' about your brand."
+            }
+          ]
+        },
+        {
+          "title": "Step 3: Verify the Identity (Trust)",
+          "content": [
+            {
+              "type": "text",
+              "text": "Use the Trust Pillar to link your website to your verified social profiles. This tells AI bots that you are a real expert with a proven footprint across the web."
+            },
+            {
+              "type": "text",
+              "text": "Action: Add clear authorship signals and link your LinkedIn/X profiles via Organization and Person Schema."
+            }
+          ]
+        }
+      ],
+      "content": [
+        {
+          "type": "text",
+          "text": "Follow this roadmap to transform your digital presence from a simple website into an authoritative Source that AI engines trust and quote."
+        }
+      ]
+    },
+    {
+      "title": "Fast FAQ: The Basics",
+      "subsections": [
+        {
+          "title": "What is a 'Golden Record'?",
+          "content": [
+            {
+              "type": "text",
+              "text": "It is the definitive, technically perfect version of your content that AI bots use as their primary 'Source of Truth.' By removing technical blockers and providing clear structure, you ensure AI models can cite you with 100% confidence."
+            },
+            {
+              "type": "citation",
+              "text": "AI crawlers favor well-structured, low-noise content to reduce token processing costs during real-time retrieval. (Source: Anthropic, 2024)."
+            }
+          ]
+        },
+        {
+          "title": "How does the 'Source & Spotlight' strategy work?",
+          "content": [
+            {
+              "type": "text",
+              "text": "Your website is your Source (The Receipts). Your social media is your Spotlight (The Signal). We ensure that every time you post, AI bots can trace your voice back to a verified Golden Record on your site, creating a 'Triangulation of Authority' that wins citations."
+            }
+          ]
+        },
+        {
+          "title": "Do I need technical skills?",
+          "content": [
+            {
+              "type": "text",
+              "text": "No. AI Optimize gives your team a clear, non-technical checklist to build the Source. For influencers, AI Socialize handles the technical verification in the background while you post. We handle the code, you handle the expertise."
+            }
+          ]
+        }
+      ],
+      "content": []
+    }
+  ]
+}

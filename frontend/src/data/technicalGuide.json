@@ -1,0 +1,227 @@
+{
+  "title": "Technical Implementation Guide",
+  "subtitle": "Scoring Algorithms, Implementation Details, and Optimization Techniques",
+  "audience": "For Developers, SEO Specialists, and Technical Teams",
+  "sections": [
+    {
+      "title": "Technical Architecture Overview",
+      "subsections": [],
+      "content": [
+        {
+          "type": "text",
+          "text": "The AI Optimize engine performs a multi-layered audit of the 'Source' (your website) to verify its readiness for LLM ingestion. We move beyond simple keyword indexing to Semantic Integrity Verification."
+        },
+        {
+          "type": "heading",
+          "text": "The Core Logic: The Golden Record"
+        },
+        {
+          "type": "text",
+          "text": "A 'Golden Record' is a technically perfect version of your content that contains zero 'Computational Friction.' It is designed to be parsed, synthesized, and cited by Answer Engines with 100% confidence."
+        },
+        {
+          "type": "heading",
+          "text": "Triple-Lock Parity"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Technical Proof (Schema/JSON-LD): Explicit semantic declarations for bots.",
+            "Semantic Proof (LLM Mirrors): High-density facts via ai-context.md and llms.txt.",
+            "Visual Proof (Rendered UI): Verified expert content for human verification."
+          ]
+        },
+        {
+          "type": "citation",
+          "text": "AI models prioritize well-structured, low-noise content to reduce token processing costs during real-time retrieval and fact-extraction. (Source: Anthropic ClaudeBot Documentation, 2024)."
+        }
+      ]
+    },
+    {
+      "title": "Pillar 1: Discovery (The Front Door)",
+      "subsections": [
+        {
+          "title": "AI-Specific Crawler Audit",
+          "content": [
+            {
+              "type": "text",
+              "text": "We parse your robots.txt using a specialized regex engine to verify explicit permissions for GPTBot, ClaudeBot, and OAI-SearchBot."
+            },
+            {
+              "type": "text",
+              "text": "Test Logic: We verify if these agents are explicitly 'Allowed'. If they are blocked or lumped into a global 'User-agent: *', your Discovery score is penalized."
+            },
+            {
+              "type": "citation",
+              "text": "To be citable in search answers, you must allow OAI-SearchBot in your robots.txt. (Source: OpenAI Documentation, 2024)."
+            }
+          ]
+        },
+        {
+          "title": "Machine-Readable File Probe",
+          "content": [
+            {
+              "type": "text",
+              "text": "We check for the presence and HTTP status of /ai-context.md and /llms.txt."
+            },
+            {
+              "type": "text",
+              "text": "Test Logic: These files act as 'Sitemaps for LLMs,' providing high-density factual summaries that bots can read in a single request without parsing complex HTML."
+            }
+          ]
+        },
+        {
+          "title": "SPA/SSR Ratio Analysis",
+          "content": [
+            {
+              "type": "text",
+              "text": "We compare the raw server HTML length against a simulated browser render."
+            },
+            {
+              "type": "text",
+              "text": "Test Logic: If the ratio is >50% (Client-Side heavy), we flag a 'Computation Block.' Many AI bots ignore content hidden behind JavaScript execution due to token costs."
+            }
+          ]
+        }
+      ],
+      "content": [
+        {
+          "type": "text",
+          "text": "Objective: Ensure your 'Source' is accessible and citable by specialized AI agents without technical blockers."
+        }
+      ]
+    },
+    {
+      "title": "Pillar 2: Clarity (The Expertise)",
+      "subsections": [
+        {
+          "title": "Semantic Hierarchy Check",
+          "content": [
+            {
+              "type": "text",
+              "text": "We audit the DOM for H1-H4 structural integrity and logical flow."
+            },
+            {
+              "type": "text",
+              "text": "Test Logic: We verify if the primary H1 matches the page metadata and if content flows in a logical hierarchy. Broken hierarchies lead to 'Context Splitting' in AI models."
+            }
+          ]
+        },
+        {
+          "title": "JSON-LD Semantic Density",
+          "content": [
+            {
+              "type": "text",
+              "text": "We extract all application/ld+json blocks and validate them against schema.org standards."
+            },
+            {
+              "type": "text",
+              "text": "Test Logic: We specifically look for Organization, Article, and Product schemas. Missing properties result in 'Entity Ambiguity' for AI Knowledge Graphs."
+            },
+            {
+              "type": "citation",
+              "text": "Named entities and their relationships are critical for correct source attribution in Knowledge Graphs. (Source: Microsoft Bing Generative Search Guidance, 2024)."
+            }
+          ]
+        },
+        {
+          "title": "Fact-to-Noise Ratio",
+          "content": [
+            {
+              "type": "text",
+              "text": "We perform a 'Computational Reading' of the text to identify filler words vs. specific 'Named Entities'."
+            },
+            {
+              "type": "text",
+              "text": "Test Logic: High-clarity content has a dense concentration of specific nouns and factual claims. We penalize excessive marketing jargon that dilutes the factual signal."
+            }
+          ]
+        }
+      ],
+      "content": [
+        {
+          "type": "text",
+          "text": "Objective: Eliminate 'Computational Friction' in fact-extraction to ensure AI bots understand your Expertise without hallucinating."
+        }
+      ]
+    },
+    {
+      "title": "Pillar 3: Trust (The Reputation)",
+      "subsections": [
+        {
+          "title": "Authorship Entity Extraction",
+          "content": [
+            {
+              "type": "text",
+              "text": "We scan for clear rel='author' attributes or Schema 'Person' objects."
+            },
+            {
+              "type": "text",
+              "text": "Test Logic: We verify if the author is linked to a verified social profile (LinkedIn/X). An 'Anonymous Source' is rarely cited by high-confidence AI models."
+            },
+            {
+              "type": "citation",
+              "text": "Our systems prioritize high E-E-A-T (Experience, Expertise, Authoritativeness, and Trustworthiness) for Generative AI search results. (Source: Google Search Central, 2024)."
+            }
+          ]
+        },
+        {
+          "title": "Transparency & Support Audit",
+          "content": [
+            {
+              "type": "text",
+              "text": "We audit for the presence of an /about page and /contact page with physical location signals."
+            },
+            {
+              "type": "text",
+              "text": "Test Logic: Bots look for 'Real World Receipts' to confirm the digital entity exists and is accountable."
+            }
+          ]
+        }
+      ],
+      "content": [
+        {
+          "type": "text",
+          "text": "Objective: Verify the E-E-A-T signals that determine citation priority and bot confidence."
+        }
+      ]
+    },
+    {
+      "title": "Pillar 4: Relevance (The Context)",
+      "subsections": [
+        {
+          "title": "Natural Language Intent Match",
+          "content": [
+            {
+              "type": "text",
+              "text": "We compare your content against 'How-to', 'What is', and 'Comparison' query patterns."
+            },
+            {
+              "type": "text",
+              "text": "Test Logic: If your content is structured as a sales pitch rather than a direct answer to a user question, its 'Relevance Score' drops for Answer Engines."
+            }
+          ]
+        },
+        {
+          "title": "Keyword Contextual Overlap",
+          "content": [
+            {
+              "type": "text",
+              "text": "We analyze your target keywords to see how closely they relate to the core semantic meaning of your page."
+            },
+            {
+              "type": "text",
+              "text": "Test Logic: We use vector-space mapping to ensure keywords are backed by contextual proof in the text."
+            }
+          ]
+        }
+      ],
+      "content": [
+        {
+          "type": "text",
+          "text": "Objective: Align the 'Spotlight' (User Queries) with the 'Source' (Your Content) through semantic precision."
+        }
+      ]
+    }
+  ]
+}

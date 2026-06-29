@@ -1,0 +1,141 @@
+{
+  "title": "Business Strategy & Value Guide",
+  "subtitle": "Winning the Citation Economy: Source & Spotlight ROI",
+  "audience": "For Marketing Managers, Brand Leads, Business Owners, and Creators",
+  "sections": [
+    {
+      "title": "Strategy Overview: Source & Spotlight",
+      "subsections": [],
+      "content": [
+        {
+          "type": "text",
+          "text": "Modern authority is no longer about who shouts the loudest (Social Reach) or who has the most links (SEO). It is about Triangulation. We help you build a Golden Record on your website (The Source) and amplify it through Verified Signals on social media (The Spotlight)."
+        },
+        {
+          "type": "citation",
+          "text": "Perplexity AI prioritizes 'Answer-First Formatting' and synthesizes direct answers from curated pools, shifting traffic from clicks to direct citations. (Source: Perplexity AI Hub, 2024)."
+        },
+        {
+          "type": "text",
+          "text": "The transition from traditional marketing to Answer Engine Optimization (AEO) moves your brand from 'Spending for Clicks' to 'Earning Citations.' A citation in an AI answer acts as a warm recommendation, resulting in significantly higher conversion rates than standard search clicks."
+        },
+        {
+          "type": "heading",
+          "text": "AIOptimize Strategic Weights (2026)"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Technical Foundation (20%): Technical receipts and Golden Record organization.",
+            "Content Structure (20%): Hierarchical clarity and fact-to-noise ratio.",
+            "Page-Level E-E-A-T (15%): Demonstrable expertise and authority on-page.",
+            "Site-Level E-E-A-T (15%): Organizational trust and digital brand authority.",
+            "AI Visibility (10%): AI-crawler specific visibility and accessibility.",
+            "Robots.txt Analysis (10%): Bot permission and entry-point validation.",
+            "Optimized Markdown (10%): High-density facts via machine-readable summaries.",
+            "Query Match (Bonus): Precision alignment with specific user questions."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Business Value: The 4 Visibility Pillars",
+      "subsections": [
+        {
+          "title": "Pillar 1: Discovery (Market Accessibility)",
+          "content": [
+            {
+              "type": "text",
+              "text": "If AI bots (GPTBot, ClaudeBot) can’t find you, your brand is effectively excluded from the modern 'Information Supply Chain.' Discovery ensures your products and expertise are indexed for real-time synthesis."
+            },
+            {
+              "type": "citation",
+              "text": "OpenAI requires explicit permission for 'OAI-SearchBot' in robots.txt for a site to be crawled and surfaced in SearchGPT and other high-confidence answers. (Source: OpenAI Documentation, 2024)."
+            }
+          ]
+        },
+        {
+          "title": "Pillar 2: Clarity (Brand Accuracy)",
+          "content": [
+            {
+              "type": "text",
+              "text": "Confused AI engines often 'hallucinate' or make up their own facts. Strategic clarity ensures that when an AI engine cites you, it gets your pricing, features, and claims 100% correct."
+            },
+            {
+              "type": "citation",
+              "text": "Anthropic's ClaudeBot relies heavily on structured data and low-noise HTML to reduce token processing costs during real-time retrieval and fact-extraction. (Source: Anthropic Support, 2024)."
+            }
+          ]
+        },
+        {
+          "title": "Pillar 3: Trust (Competitive Moat)",
+          "content": [
+            {
+              "type": "text",
+              "text": "AI engines only cite sources they 'believe.' Trust metrics (E-E-A-T) act as a digital credit score for your brand. Verified authority makes your brand 'uncancelable' by AI bots."
+            },
+            {
+              "type": "citation",
+              "text": "Google's AI Overviews utilize the E-E-A-T framework as a binary filter, requiring demonstrable expertise and real-world experience before a source is cited in an AI summary. (Source: Google Search Central, 2024)."
+            }
+          ]
+        },
+        {
+          "title": "Pillar 4: Relevance (Revenue Alignment)",
+          "content": [
+            {
+              "type": "text",
+              "text": "AEO is about answering the specific questions that lead to a purchase. By aligning your content with natural language intent, you capture high-intent demand at the exact moment a user is seeking a solution."
+            }
+          ]
+        }
+      ],
+      "content": []
+    },
+    {
+      "title": "For Influencers & Creators: The Power of AI Socialize",
+      "subsections": [
+        {
+          "title": "Identity Persistence & Cross-Platform Authority",
+          "content": [
+            {
+              "type": "text",
+              "text": "AI Socialize ensures AI bots know that the person posting on LinkedIn is the same expert who owns the 'Golden Record' website."
+            },
+            {
+              "type": "citation",
+              "text": "AI Knowledge Graphs (like Microsoft Bing's UIL) use circular propagation and entity mapping to link social media profiles back to an authoritative website, verifying the creator's identity across platforms. (Source: Microsoft Bing Webmaster Guidelines, 2024)."
+            }
+          ]
+        },
+        {
+          "title": "The Proof-Chain for High-Confidence Citations",
+          "content": [
+            {
+              "type": "text",
+              "text": "We automatically link your social claims back to the technical receipts on your website. This provides the 'Triangulation' AI bots require to cite you as a definitive source."
+            },
+            {
+              "type": "citation",
+              "text": "AI models weigh 'Domain Trust' and cross-platform presence (Reddit, LinkedIn) as proxies for real-world trust, prioritizing sources that match known entity relationships. (Source: OpenAI GPT-4o Search Research, 2024)."
+            }
+          ]
+        }
+      ],
+      "content": [
+        {
+          "type": "text",
+          "text": "As a creator, you do what you do best: Create Content. AI Socialize is your 'Invisible Agent' that ensures your social voice is verified and citable in the background."
+        },
+        {
+          "type": "heading",
+          "text": "The 'Source' Requirement (The Core Rule)"
+        },
+        {
+          "type": "text",
+          "text": "AI Socialize only works if your Source is ready. Think of it this way: AI Socialize provides the Spotlight, but AI Optimize builds the Stage. To be cited as a verified expert, your Website (Source) must be technically perfect so your Social Media (Spotlight) can shine."
+        }
+      ]
+    }
+  ]
+}
