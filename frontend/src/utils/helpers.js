@@ -283,7 +283,7 @@ export function getWorkspacePages(results) {
       title: results.analyzers?.technicalFoundation?.findings?.htmlStructure?.details?.title || 'Home Page',
       description: results.analyzers?.technicalFoundation?.findings?.htmlStructure?.details?.metaDescription || '',
       wordCount: results.analyzers?.contentStructure?.findings?.readability?.details?.wordCount || 0,
-      headings: results.analyzers?.contentStructure?.findings?.headings?.details?.list || [],
+      headings: results.headings || results.analyzers?.contentStructure?.findings?.headings?.details?.list || [],
       isSpaTrap: (results.analyzers?.contentStructure?.findings?.readability?.details?.wordCount || 0) < 50,
       real: true
     }

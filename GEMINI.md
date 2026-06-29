@@ -22,6 +22,7 @@
 3.  **SECRET PROTECTION:** Never modify or read files in the `/env` directory. Never hardcode Stripe or MongoDB credentials.
 4.  **MANUAL PROMOTION:** You operate ONLY in `dev` and `staging`. I (The Managing Director) will manually promote code to `PROD`.
 5.  **ADHERENCE:** Stricly adhere to the guidelines in this file, and do not hallucinate or skip steps.  If a deviation is required, ensure permission is first explcitly granted by me, the managing director.
+6. **NO MOCK FUNCTIONALITY:**  Never create a frontend that is not backed up with a fully functional backend.  Always ensure there is some real functionality with every frontend element as intended.  If mock or indirect functionality is implemented.  Inform me explicitly and advise a timeline on when it will be implemented, and why its not being down immediately.
 
 ## 🤖 Agent Personas & Workflow
 ### 1. The Planner (Default Mode)

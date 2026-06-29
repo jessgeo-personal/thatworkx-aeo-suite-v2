@@ -232,7 +232,12 @@ app.post(`${API_PREFIX}/analyze`,
           analyzers: result.analyzers, // Don't filter, let frontend handle it
           recommendations: result.recommendations,
           weights: result.weights,
-          processingTime: result.processingTime
+          processingTime: result.processingTime,
+          aiContextContent: result.aiContextContent,
+          llmsContent: result.llmsContent,
+          additionalPages: result.additionalPages,
+          detectedLinks: result.detectedLinks,
+          headings: result.headings
         },
         trend: trendData,
         usage: {

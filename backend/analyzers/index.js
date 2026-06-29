@@ -109,6 +109,18 @@ async function runCompleteAnalysis(url, targetKeywords = [], options = {}) {
       });
     }
 
+    // Extract primary page headings for reconstruction
+    const primaryHeadings = [];
+    const headingsElement = typeof $ === 'function' ? $('h1, h2, h3') : null;
+    if (headingsElement && typeof headingsElement.each === 'function') {
+      headingsElement.each((i, el) => {
+        primaryHeadings.push({
+          level: el.name,
+          text: $(el).text().trim()
+        });
+      });
+    }
+
     // Clean current URL for deduplication
     let cleanCurrentUrl = '';
     try {
@@ -372,7 +384,8 @@ async function runCompleteAnalysis(url, targetKeywords = [], options = {}) {
       aiContextContent: mdContent,
       llmsContent: llmsContent,
       additionalPages,
-      detectedLinks: uniqueLinks
+      detectedLinks: uniqueLinks,
+      headings: primaryHeadings
     };
     
   } catch (error) {
