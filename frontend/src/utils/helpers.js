@@ -264,3 +264,80 @@ export function reconstructFreePages(scannedUrl) {
     ];
   }
 }
+
+// Get the actual and fallback pages to render in the visualizer workspace
+export function getWorkspacePages(results) {
+  if (!results) return [];
+  const primaryUrl = results.url;
+  let primaryPath = '/';
+  try {
+    primaryPath = new URL(primaryUrl.startsWith('http') ? primaryUrl : `https://${primaryUrl}`).pathname;
+  } catch (e) {
+    // Fallback
+  }
+  
+  const pages = [
+    {
+      url: primaryUrl,
+      path: primaryPath === '/' ? '/' : primaryPath,
+      title: results.analyzers?.technicalFoundation?.findings?.htmlStructure?.details?.title || 'Home Page',
+      description: results.analyzers?.technicalFoundation?.findings?.htmlStructure?.details?.metaDescription || '',
+      wordCount: results.analyzers?.contentStructure?.findings?.readability?.details?.wordCount || 0,
+      headings: results.analyzers?.contentStructure?.findings?.headings?.details?.list || [],
+      isSpaTrap: (results.analyzers?.contentStructure?.findings?.readability?.details?.wordCount || 0) < 50,
+      real: true
+    }
+  ];
+
+  // Load additional pages from backend if they exist
+  const additional = results.additionalPages || [];
+  
+  if (additional.length > 0) {
+    additional.forEach(p => {
+      try {
+        const path = new URL(p.url).pathname;
+        const subHeadings = [];
+        if (p.headings) {
+          if (p.headings.h1 > 0) subHeadings.push({ level: 'h1', text: 'H1 Headings Detected' });
+          if (p.headings.h2 > 0) subHeadings.push({ level: 'h2', text: 'H2 Headings Detected' });
+          if (p.headings.h3 > 0) subHeadings.push({ level: 'h3', text: 'H3 Headings Detected' });
+        }
+        
+        pages.push({
+          url: p.url,
+          path: path === '/' ? '/' : path,
+          title: p.title || 'Subpage',
+          description: p.description || '',
+          wordCount: p.wordCount || 0,
+          headings: subHeadings,
+          isSpaTrap: (p.wordCount || 0) < 50,
+          real: p.status === 200,
+          status: p.status
+        });
+      } catch (err) {
+        // Skip malformed
+      }
+    });
+  }
+
+  // If we still have fewer than 3 pages, use reconstructFreePages to pad it out
+  if (pages.length < 3) {
+    const fallbacks = reconstructFreePages(primaryUrl);
+    fallbacks.forEach(f => {
+      if (!pages.some(p => p.path === f.path) && pages.length < 3) {
+        pages.push({
+          url: f.url,
+          path: f.path,
+          title: `About Us | ${f.name}`,
+          description: 'Learn more about our organization, values, and client success.',
+          wordCount: 310,
+          headings: [{ level: 'h1', text: 'About Us' }],
+          isSpaTrap: false,
+          real: false
+        });
+      }
+    });
+  }
+
+  return pages;
+}

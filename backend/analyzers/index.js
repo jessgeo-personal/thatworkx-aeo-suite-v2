@@ -52,6 +52,127 @@ async function runCompleteAnalysis(url, targetKeywords = [], options = {}) {
     } catch (e) {
       console.log(`ℹ️ No ai-context.md found or fetch failed for ${domain}: ${e.message}`);
     }
+
+    // Fetch llms.txt if it exists
+    let llmsContent = null;
+    try {
+      const llmsUrl = `${domain}/llms.txt`;
+      console.log(`Attempting to fetch LLMs context: ${llmsUrl}`);
+      const llmsResponse = await require('axios').get(llmsUrl, { timeout: 5000 });
+      if (llmsResponse.status === 200) {
+        llmsContent = llmsResponse.data;
+        console.log(`✅ LLMs Context loaded successfully.`);
+      }
+    } catch (e) {
+      console.log(`ℹ️ No llms.txt found or fetch failed for ${domain}: ${e.message}`);
+    }
+
+    // Extract unique internal links from the homepage (first 2 will be crawled)
+    const internalLinksList = [];
+    const linksElement = typeof $ === 'function' ? $('a[href]') : null;
+    if (linksElement && typeof linksElement.each === 'function') {
+      linksElement.each((i, el) => {
+        let href = $(el).attr('href');
+        if (href) {
+          href = href.trim();
+          // Skip anchors, mailto, tel, javascript links
+          if (href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:') || href.startsWith('javascript:')) {
+            return;
+          }
+          try {
+            // Resolve relative links
+            let resolvedUrl;
+            if (href.startsWith('/') && !href.startsWith('//')) {
+              resolvedUrl = new URL(href, domain).href;
+            } else if (href.startsWith('http://') || href.startsWith('https://')) {
+              const checkUrl = new URL(href);
+              if (checkUrl.origin === domain) {
+                resolvedUrl = href;
+              }
+            }
+            
+            if (resolvedUrl) {
+              // Clean up trailing slash and hash/search params for deduplication
+              const cleanUrlObj = new URL(resolvedUrl);
+              cleanUrlObj.hash = '';
+              cleanUrlObj.search = '';
+              let cleanUrl = cleanUrlObj.href;
+              if (cleanUrl.endsWith('/')) {
+                cleanUrl = cleanUrl.slice(0, -1);
+              }
+              internalLinksList.push(cleanUrl);
+            }
+          } catch (e) {
+            // Skip invalid URL
+          }
+        }
+      });
+    }
+
+    // Clean current URL for deduplication
+    let cleanCurrentUrl = '';
+    try {
+      const cleanCurrentUrlObj = new URL(url);
+      cleanCurrentUrlObj.hash = '';
+      cleanCurrentUrlObj.search = '';
+      cleanCurrentUrl = cleanCurrentUrlObj.href;
+      if (cleanCurrentUrl.endsWith('/')) {
+        cleanCurrentUrl = cleanCurrentUrl.slice(0, -1);
+      }
+    } catch (e) {
+      cleanCurrentUrl = url;
+    }
+
+    // De-duplicate
+    const uniqueLinks = [...new Set(internalLinksList)].filter(link => link !== cleanCurrentUrl);
+    
+    // Take first 2 unique links to crawl
+    const linksToCrawl = uniqueLinks.slice(0, 2);
+    console.log(`Detected ${uniqueLinks.length} internal links. Crawling top 2: ${linksToCrawl.join(', ')}`);
+    
+    const additionalPages = [];
+    for (const subUrl of linksToCrawl) {
+      try {
+        console.log(`Crawling secondary page: ${subUrl}`);
+        const subFetch = await fetchPage(subUrl);
+        if (subFetch && subFetch.$) {
+          const sub$ = subFetch.$;
+          const subTitle = sub$('title').text() || 'Untitled Page';
+          const subDescription = sub$('meta[name="description"]').attr('content') || '';
+          
+          // Get headings count
+          const h1Count = sub$('h1').length;
+          const h2Count = sub$('h2').length;
+          const h3Count = sub$('h3').length;
+          
+          // Basic word count
+          const bodyText = sub$('body').text() || '';
+          const wordCount = bodyText.split(/\s+/).filter(Boolean).length;
+          
+          additionalPages.push({
+            url: subUrl,
+            status: 200,
+            title: subTitle.trim(),
+            description: subDescription.trim(),
+            wordCount,
+            headings: { h1: h1Count, h2: h2Count, h3: h3Count }
+          });
+        } else {
+          additionalPages.push({
+            url: subUrl,
+            status: 404,
+            error: 'Not Found'
+          });
+        }
+      } catch (err) {
+        console.warn(`Failed to crawl subpage ${subUrl}:`, err.message);
+        additionalPages.push({
+          url: subUrl,
+          status: 500,
+          error: err.message
+        });
+      }
+    }
     
     // If bot blocking was detected, add critical warning to recommendations
     let blockingWarning = null;
@@ -247,7 +368,11 @@ async function runCompleteAnalysis(url, targetKeywords = [], options = {}) {
       recommendations: topRecommendations,
       weights,
       blockDetection: blockDetection || null, // Include block detection results
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
+      aiContextContent: mdContent,
+      llmsContent: llmsContent,
+      additionalPages,
+      detectedLinks: uniqueLinks
     };
     
   } catch (error) {

@@ -9,7 +9,7 @@ import AuthModal from '../components/AuthModal';
 import UserMenu from '../components/UserMenu';
 import VersionFooter from '../components/VersionFooter';
 import apiService from '../services/api';
-import { isValidUrl, reconstructFreePages } from '../utils/helpers';
+import { isValidUrl, reconstructFreePages, getWorkspacePages } from '../utils/helpers';
 import useCanonical from '../hooks/useCanonical';
 
 const AIVisualize = ({ user, onUserUpdate, onLogout }) => {
@@ -192,28 +192,23 @@ const AIVisualize = ({ user, onUserUpdate, onLogout }) => {
   const renderReconstructedMarkdown = () => {
     if (!results) return '';
 
-    const pages = reconstructFreePages(results.url || url);
-    const title = results.analyzers.technicalFoundation?.findings?.htmlStructure?.details?.title || 'Unknown Title';
-    const description = results.analyzers.technicalFoundation?.findings?.htmlStructure?.details?.metaDescription || 'No meta description found.';
-    const wordCount = results.analyzers.contentStructure?.findings?.readability?.details?.wordCount || 0;
-    const isSpaTrap = wordCount < 50;
-
+    const pages = getWorkspacePages(results);
     let md = '';
 
-    // Page 1: Scanned Primary Page (Dynamic)
-    md += `[ GET 200 ] ${pages[0].url}\n`;
+    // Render Page 1 (scanned page)
+    const p1 = pages[0];
+    md += `[ GET 200 ] ${p1.url}\n`;
     md += `======================================================\n`;
-    if (isSpaTrap) {
-      md += `[ ⚠️ Client-Side Render Detected ] ${pages[0].url}\n\n`;
+    if (p1.isSpaTrap) {
+      md += `[ ⚠️ Client-Side Render Detected ] ${p1.url}\n\n`;
       md += `Extraction Failed: 0 Bytes of Static Text.\n`;
       md += `> This route relies heavily on unrendered JavaScript. Budget-constrained AI crawlers (like GPTBot, ClaudeBot, and Google-Extended) will likely abandon this page before client-side script execution completes, leaving your content invisible to Answer Engines.\n\n`;
     } else {
-      md += `# ${title}\n`;
-      md += `> ${description}\n\n`;
+      md += `# ${p1.title}\n`;
+      if (p1.description) md += `> ${p1.description}\n\n`;
       
-      const headings = results.analyzers.contentStructure?.findings?.headings?.details?.list || [];
-      if (headings.length > 0) {
-        headings.forEach(h => {
+      if (p1.headings && p1.headings.length > 0) {
+        p1.headings.forEach(h => {
           const level = h.level === 'h1' ? '#' : h.level === 'h2' ? '##' : '###';
           md += `${level} ${h.text}\n\n`;
         });
@@ -221,48 +216,112 @@ const AIVisualize = ({ user, onUserUpdate, onLogout }) => {
         md += `*No structural headings detected. AI crawlers prefer semantic hierarchies to parse facts without computational friction.*\n\n`;
       }
       md += `## Technical Summary\n`;
-      md += `- Factual Density Score: ${results.analyzers.contentStructure?.score || 0}/100\n`;
-      md += `- Flesch Reading Ease: ${results.analyzers.contentStructure?.findings?.readability?.details?.fleschScore || 0} (${results.analyzers.contentStructure?.findings?.readability?.details?.readingEaseGroup || 'Standard'})\n\n`;
+      md += `- Factual Density Score: ${results.analyzers?.contentStructure?.score || 0}/100\n`;
+      md += `- Word Count: ${p1.wordCount} words\n\n`;
     }
 
-    // Page 2: Reconstructed Subpage 1
-    md += `[ GET 200 ] ${pages[1].url}\n`;
-    md += `======================================================\n`;
-    md += `# About Us | ${pages[0].name === 'Home Page' ? 'Our Mission' : pages[0].name}\n`;
-    md += `> Discover our core values, expert engineering team, and our commitment to content quality.\n\n`;
-    md += `## Our Pillars\n`;
-    md += `### 1. Transparency\n`;
-    md += `We share raw receipts and metadata clearly for trust engines.\n\n`;
-    md += `### 2. Performance\n`;
-    md += `Ultra-fast server response times and static content layouts.\n\n`;
-    md += `## Technical Summary\n`;
-    md += `- Factual Density Score: 85/100\n`;
-    md += `- Word Count: 310 words\n\n`;
+    // Render Page 2
+    if (pages.length > 1) {
+      const p2 = pages[1];
+      md += `[ GET ${p2.status || 200} ] ${p2.url}\n`;
+      md += `======================================================\n`;
+      if (p2.real) {
+        md += `# ${p2.title}\n`;
+        if (p2.description) md += `> ${p2.description}\n\n`;
+        if (p2.headings && p2.headings.length > 0) {
+          p2.headings.forEach(h => {
+            md += `### ${h.text}\n\n`;
+          });
+        }
+        md += `## Technical Summary\n`;
+        md += `- Status: Real page crawled dynamically\n`;
+        md += `- Word Count: ${p2.wordCount} words\n\n`;
+      } else {
+        md += `# About Us | Fallback Page\n`;
+        md += `> Discover our core values, expert engineering team, and our commitment to content quality.\n\n`;
+        md += `## Technical Summary\n`;
+        md += `- Status: Simulated fallback route (not found or uncrawled)\n`;
+        md += `- Word Count: 310 words\n\n`;
+      }
+    }
 
-    // Page 3: Reconstructed Subpage 2
-    md += `[ GET 200 ] ${pages[2].url}\n`;
-    md += `======================================================\n`;
-    md += `# Blog & Resources - Thatworkx Hub\n`;
-    md += `> Get the latest strategies on Answer Engine Optimization (AEO) and semantic markup integration.\n\n`;
-    md += `## Recent Articles\n`;
-    md += `### How to optimize for ChatGPT and Gemini (2026 Guide)\n`;
-    md += `Learn why structuring your content with direct answer patterns is crucial.\n\n`;
-    md += `### Understanding the llms.txt standard\n`;
-    md += `The new standard to declare AI crawler shortcuts in your domain root.\n\n`;
-    md += `## Technical Summary\n`;
-    md += `- Factual Density Score: 92/100\n`;
-    md += `- Word Count: 520 words\n\n`;
+    // Render Page 3
+    if (pages.length > 2) {
+      const p3 = pages[2];
+      md += `[ GET ${p3.status || 200} ] ${p3.url}\n`;
+      md += `======================================================\n`;
+      if (p3.real) {
+        md += `# ${p3.title}\n`;
+        if (p3.description) md += `> ${p3.description}\n\n`;
+        if (p3.headings && p3.headings.length > 0) {
+          p3.headings.forEach(h => {
+            md += `### ${h.text}\n\n`;
+          });
+        }
+        md += `## Technical Summary\n`;
+        md += `- Status: Real page crawled dynamically\n`;
+        md += `- Word Count: ${p3.wordCount} words\n\n`;
+      } else {
+        md += `# Blog & Resources | Fallback Page\n`;
+        md += `> Get the latest strategies on Answer Engine Optimization (AEO) and semantic markup integration.\n\n`;
+        md += `## Technical Summary\n`;
+        md += `- Status: Simulated fallback route (not found or uncrawled)\n`;
+        md += `- Word Count: 520 words\n\n`;
+      }
+    }
 
-    // Locked Pages indicator based on real links count
-    const totalInternalLinks = results.analyzers.technicalFoundation?.findings?.crawlability?.details?.internalLinks || 0;
-    const remainingPages = Math.max(0, totalInternalLinks - 3);
+    // Render Actual /ai-context.md Content
+    if (results.aiContextContent) {
+      md += `[ GET 200 ] /ai-context.md\n`;
+      md += `======================================================\n`;
+      md += `${results.aiContextContent}\n\n`;
+    } else {
+      md += `[ GET 404 ] /ai-context.md\n`;
+      md += `======================================================\n`;
+      md += `* File is missing. Creating an "ai-context.md" file is highly recommended for AEO mapping.\n\n`;
+    }
 
-    if (remainingPages > 0) {
+    // Render Actual /llms.txt Content
+    if (results.llmsContent) {
+      md += `[ GET 200 ] /llms.txt\n`;
+      md += `======================================================\n`;
+      md += `${results.llmsContent}\n\n`;
+    }
+
+    // Render Locked Pages indicator based on real links count
+    const detected = results.detectedLinks || [];
+    // Filter out scanned subpages to see which ones are locked
+    const crawledUrls = pages.map(p => {
+      try {
+        const cleanObj = new URL(p.url);
+        cleanObj.hash = '';
+        cleanObj.search = '';
+        let clean = cleanObj.href;
+        if (clean.endsWith('/')) clean = clean.slice(0, -1);
+        return clean;
+      } catch(e) {
+        return p.url;
+      }
+    });
+
+    const lockedLinks = detected.filter(link => !crawledUrls.includes(link));
+
+    if (lockedLinks.length > 0) {
       md += `[ 🔒 Locked - Pro Upgrade Required ] Remaining website pages ignored\n`;
       md += `======================================================\n`;
-      md += `* ${remainingPages} additional pages were detected on this domain (e.g. /solutions, /checkout, /pricing, /products).\n`;
-      md += `* AI Visualize free tier is capped at the first 3 pages and AI directories.\n`;
-      md += `* Upgrade to a Pro or Enterprise subscription to crawl all ${totalInternalLinks} pages and run full-site deep vector scans.`;
+      lockedLinks.slice(0, 5).forEach(link => {
+        try {
+          const path = new URL(link).pathname;
+          md += `* [🔒 Locked] ${path}\n`;
+        } catch(e) {
+          md += `* [🔒 Locked] ${link}\n`;
+        }
+      });
+      if (lockedLinks.length > 5) {
+        md += `* ... and ${lockedLinks.length - 5} other unique routes.\n`;
+      }
+      md += `\n* AI Visualize free tier is capped at the first 3 pages and AI directories.\n`;
+      md += `* Upgrade to a Pro or Enterprise subscription to crawl all ${detected.length + 1} pages and run full-site deep vector scans.`;
     }
 
     return md;
@@ -488,23 +547,23 @@ const AIVisualize = ({ user, onUserUpdate, onLogout }) => {
                     </div>
                     <div className="pl-6 space-y-1 font-mono text-dark-400">
                       <div className="flex items-center gap-2 text-green-400">
-                        <span className="w-2 h-2 rounded-full bg-green-500"></span>
-                        <span>[GET] Page 1 of 3: / (Checking static HTML footprint)</span>
+                        <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                        <span>[GET] Page 1 of 3: Probing primary path...</span>
                       </div>
                       <div className="flex items-center gap-2 text-green-400">
-                        <span className="w-2 h-2 rounded-full bg-green-500"></span>
-                        <span>[GET] Page 2 of 3: /about (Crawling subpage)</span>
+                        <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                        <span>[GET] Page 2 of 3: Resolving secondary route...</span>
                       </div>
                       <div className="flex items-center gap-2 text-green-400">
-                        <span className="w-2 h-2 rounded-full bg-green-500"></span>
-                        <span>[GET] Page 3 of 3: /blog (Crawling subpage)</span>
+                        <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                        <span>[GET] Page 3 of 3: Resolving tertiary route...</span>
                       </div>
                       <div className="flex items-center gap-2 text-green-400">
-                        <span className="w-2 h-2 rounded-full bg-green-500"></span>
+                        <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
                         <span>[GET] /robots.txt (Extracting user-agent list)</span>
                       </div>
                       <div className="flex items-center gap-2 text-green-400">
-                        <span className="w-2 h-2 rounded-full bg-green-500"></span>
+                        <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
                         <span>[GET] /llms.txt (Probing AI-shortcut directories)</span>
                       </div>
                       <div className="flex items-center gap-2 text-dark-500">

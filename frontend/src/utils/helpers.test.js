@@ -4,7 +4,8 @@ import {
   getGroupDisplayName, 
   getGroupDescription,
   formatFindingValue,
-  reconstructFreePages
+  reconstructFreePages,
+  getWorkspacePages
 } from './helpers';
 
 describe('Helpers Utility (Source & Spotlight Rebrand)', () => {
@@ -90,6 +91,40 @@ describe('Helpers Utility (Source & Spotlight Rebrand)', () => {
       expect(result[0].path).toBe('/blog/article-1');
       expect(result[1].path).toBe('/');
       expect(result[2].path).toBe('/blog');
+    });
+  });
+
+  describe('getWorkspacePages', () => {
+    it('resolves real crawled pages if present in results', () => {
+      const results = {
+        url: 'https://example.com',
+        additionalPages: [
+          { url: 'https://example.com/services', status: 200, title: 'Services Page', wordCount: 150 },
+          { url: 'https://example.com/contact', status: 200, title: 'Contact Page', wordCount: 90 }
+        ],
+        analyzers: {}
+      };
+      
+      const pages = getWorkspacePages(results);
+      expect(pages).toHaveLength(3);
+      expect(pages[0].path).toBe('/');
+      expect(pages[1].path).toBe('/services');
+      expect(pages[1].real).toBe(true);
+      expect(pages[2].path).toBe('/contact');
+      expect(pages[2].real).toBe(true);
+    });
+
+    it('falls back to simulated pages if additionalPages is missing', () => {
+      const results = {
+        url: 'https://example.com',
+        additionalPages: [],
+        analyzers: {}
+      };
+      
+      const pages = getWorkspacePages(results);
+      expect(pages).toHaveLength(3);
+      expect(pages[1].real).toBe(false);
+      expect(pages[2].real).toBe(false);
     });
   });
 });
