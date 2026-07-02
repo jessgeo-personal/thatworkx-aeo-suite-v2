@@ -138,9 +138,18 @@ async function runCompleteAnalysis(url, targetKeywords = [], options = {}) {
     // De-duplicate
     const uniqueLinks = [...new Set(internalLinksList)].filter(link => link !== cleanCurrentUrl);
     
-    // Take first 2 unique links to crawl
-    const linksToCrawl = uniqueLinks.slice(0, 2);
-    console.log(`Detected ${uniqueLinks.length} internal links. Crawling top 2: ${linksToCrawl.join(', ')}`);
+    // Crawl boundary ceiling
+    // Free & Pro: 20 pages total (homepage + 19 subpages)
+    // Enterprise: 100 pages total (homepage + 99 subpages)
+    const subscriptionType = options.subscriptionType || 'free';
+    let pageCeiling = 20; // Default to 20 pages for Free & Pro tiers
+    if (subscriptionType === 'visualize_enterprise' || subscriptionType === 'enterprise') {
+      pageCeiling = 100;
+    }
+
+    // Take first unique links to crawl (ceiling - 1)
+    const linksToCrawl = uniqueLinks.slice(0, pageCeiling - 1);
+    console.log(`[CRAWLER CEILING] Tier: ${subscriptionType} | Ceiling: ${pageCeiling} pages. Crawling ${linksToCrawl.length} subpages.`);
     
     const additionalPages = [];
     for (const subUrl of linksToCrawl) {

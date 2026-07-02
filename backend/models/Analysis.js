@@ -94,6 +94,35 @@ const analysisSchema = new mongoose.Schema({
     details: mongoose.Schema.Types.Mixed
   },
 
+  overallGrade: {
+    type: String,
+    default: 'F'
+  },
+  recommendations: {
+    type: [mongoose.Schema.Types.Mixed],
+    default: []
+  },
+  aiContextContent: {
+    type: String,
+    default: null
+  },
+  llmsContent: {
+    type: String,
+    default: null
+  },
+  additionalPages: {
+    type: [mongoose.Schema.Types.Mixed],
+    default: []
+  },
+  detectedLinks: {
+    type: [String],
+    default: []
+  },
+  headings: {
+    type: [mongoose.Schema.Types.Mixed],
+    default: []
+  },
+
   // Metadata
   status: {
     type: String,

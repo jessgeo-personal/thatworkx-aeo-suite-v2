@@ -156,35 +156,64 @@ router.get('/plans', (req, res) => {
   try {
     const plans = [
       {
+        id: 'visualize-pro',
+        name: 'AI Visualize Pro',
+        price: 3,
+        currency: 'USD',
+        interval: 'month',
+        priceId: stripeService.PRICE_IDS.VISUALIZE_PRO,
+        features: [
+          '50 analyses per day',
+          'Up to 20 unique page paths',
+          'Process robots.txt & llms.txt',
+          'Visual status check & MD download',
+          'Priority support'
+        ]
+      },
+      {
+        id: 'visualize-enterprise',
+        name: 'AI Visualize Enterprise',
+        price: 10,
+        currency: 'USD',
+        interval: 'month',
+        priceId: stripeService.PRICE_IDS.VISUALIZE_ENTERPRISE,
+        features: [
+          '50 analyses per day',
+          'Up to 100 unique page paths',
+          'Programmatic scan API access',
+          'Full markdown extraction',
+          '24/7 dedicated support'
+        ]
+      },
+      {
         id: 'pro-monthly',
-        name: 'Pro Monthly',
+        name: 'AIOptimize Pro Bundle',
         price: 20,
         currency: 'USD',
         interval: 'month',
         priceId: stripeService.PRICE_IDS.PRO_MONTHLY,
         features: [
-          '50 analyses per day',
-          'All 8 analyzers included',
-          'Detailed PDF reports',
-          'Priority support',
-          'Cancel anytime'
+          '50 audits per day',
+          'Includes AI Visualize Pro free',
+          'Headless browser rendering scans',
+          'AEO structural recommendation engine',
+          'Detailed PDF reports'
         ]
       },
       {
         id: 'pro-annual',
-        name: 'Pro Annual',
+        name: 'AIOptimize Annual Bundle',
         price: 180,
         currency: 'USD',
         interval: 'year',
         priceId: stripeService.PRICE_IDS.PRO_ANNUAL,
         savings: '$60/year',
         features: [
-          '50 analyses per day',
-          'All 8 analyzers included',
-          'Detailed PDF reports',
-          'Priority support',
-          'Cancel anytime',
-          'Save 25% vs monthly'
+          '50 audits per day',
+          'Includes AI Visualize Pro free',
+          'Headless browser rendering scans',
+          'Save 25% vs monthly',
+          'Priority support'
         ]
       }
     ];

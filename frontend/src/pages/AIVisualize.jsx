@@ -6,6 +6,7 @@ import {
   Globe, Lock, Code, Award, Check, RefreshCw, Eye 
 } from 'lucide-react';
 import AuthModal from '../components/AuthModal';
+import PricingModal from '../components/PricingModal';
 import UserMenu from '../components/UserMenu';
 import VersionFooter from '../components/VersionFooter';
 import apiService from '../services/api';
@@ -23,7 +24,8 @@ const AIVisualize = ({ user, onUserUpdate, onLogout }) => {
   const [results, setResults] = useState(null);
   const [activeTab, setActiveTab] = useState('extracted'); // 'extracted' or 'edge'
   const [error, setError] = useState(null);
-  const [remainingScans, setRemainingScans] = useState(5);
+  const [remainingScans, setRemainingScans] = useState(1);
+  const [showPricingModal, setShowPricingModal] = useState(false);
   
   // Auth state
   const [showAuthModal, setShowAuthModal] = useState(false);
@@ -32,16 +34,16 @@ const AIVisualize = ({ user, onUserUpdate, onLogout }) => {
   // Rate limiting keys
   const RATE_LIMIT_KEY = 'aeo_visualize_scans';
 
-  // Check rate limit on mount
+  // Check rate limit on mount and whenever user log in state changes
   useEffect(() => {
     checkScanLimit();
-  }, []);
+  }, [user]);
 
   const checkScanLimit = () => {
     try {
       const scansStr = localStorage.getItem(RATE_LIMIT_KEY);
       if (!scansStr) {
-        setRemainingScans(5);
+        setRemainingScans(1);
         return true;
       }
       
@@ -53,7 +55,7 @@ const AIVisualize = ({ user, onUserUpdate, onLogout }) => {
       const recentScans = scans.filter(timestamp => timestamp > oneDayAgo);
       localStorage.setItem(RATE_LIMIT_KEY, JSON.stringify(recentScans));
       
-      const remaining = Math.max(0, 5 - recentScans.length);
+      const remaining = Math.max(0, 1 - recentScans.length);
       setRemainingScans(remaining);
       return remaining > 0;
     } catch (err) {
@@ -119,7 +121,9 @@ const AIVisualize = ({ user, onUserUpdate, onLogout }) => {
 
     // Check rate limit if not logged in
     if (!user && remainingScans <= 0) {
-      setError('Daily limit of 5 free scans reached. Please Sign In or Register to continue scanning.');
+      setError('Daily limit of 1 free scan reached. Please Sign In or Register to continue scanning.');
+      setAuthPurpose('signin');
+      setShowAuthModal(true);
       return;
     }
 
@@ -167,6 +171,10 @@ const AIVisualize = ({ user, onUserUpdate, onLogout }) => {
 
       if (!user) {
         recordScan();
+        setTimeout(() => {
+          setAuthPurpose('signin');
+          setShowAuthModal(true);
+        }, 1500);
       }
     } catch (err) {
       stepIntervals.forEach(clearTimeout);
@@ -193,80 +201,75 @@ const AIVisualize = ({ user, onUserUpdate, onLogout }) => {
     if (!results) return '';
 
     const pages = getWorkspacePages(results);
+    const tier = user ? user.subscription?.type : 'free';
+    const pageCeiling = tier === 'visualize_enterprise' || tier === 'enterprise' ? 100 : (tier === 'visualize_pro' || tier === 'pro' ? 20 : 3);
+    const pagesToShow = pages.slice(0, pageCeiling);
     let md = '';
 
     // Render Page 1 (scanned page)
-    const p1 = pages[0];
-    md += `[ GET 200 ] ${p1.url}\n`;
-    md += `======================================================\n`;
-    if (p1.isSpaTrap) {
-      md += `[ ⚠️ Client-Side Render Detected ] ${p1.url}\n\n`;
-      md += `Extraction Failed: 0 Bytes of Static Text.\n`;
-      md += `> This route relies heavily on unrendered JavaScript. Budget-constrained AI crawlers (like GPTBot, ClaudeBot, and Google-Extended) will likely abandon this page before client-side script execution completes, leaving your content invisible to Answer Engines.\n\n`;
-    } else {
-      md += `# ${p1.title}\n`;
-      if (p1.description) md += `> ${p1.description}\n\n`;
-      
-      if (p1.headings && p1.headings.length > 0) {
-        p1.headings.forEach(h => {
-          const level = h.level === 'h1' ? '#' : h.level === 'h2' ? '##' : '###';
-          md += `${level} ${h.text}\n\n`;
-        });
-      } else {
-        md += `*No structural headings detected. AI crawlers prefer semantic hierarchies to parse facts without computational friction.*\n\n`;
-      }
-      md += `## Technical Summary\n`;
-      md += `- Factual Density Score: ${results.analyzers?.contentStructure?.score || 0}/100\n`;
-      md += `- Word Count: ${p1.wordCount} words\n\n`;
-    }
-
-    // Render Page 2
-    if (pages.length > 1) {
-      const p2 = pages[1];
-      md += `[ GET ${p2.status || 200} ] ${p2.url}\n`;
+    const p1 = pagesToShow[0];
+    if (p1) {
+      md += `[ GET 200 ] ${p1.url}\n`;
       md += `======================================================\n`;
-      if (p2.real) {
-        md += `# ${p2.title}\n`;
-        if (p2.description) md += `> ${p2.description}\n\n`;
-        if (p2.headings && p2.headings.length > 0) {
-          p2.headings.forEach(h => {
-            md += `### ${h.text}\n\n`;
+      if (p1.isSpaTrap) {
+        md += `[ ⚠️ Client-Side Render Detected ] ${p1.url}\n\n`;
+        md += `Extraction Failed: 0 Bytes of Static Text.\n`;
+        md += `> This route relies heavily on unrendered JavaScript. Budget-constrained AI crawlers (like GPTBot, ClaudeBot, and Google-Extended) will likely abandon this page before client-side script execution completes, leaving your content invisible to Answer Engines.\n\n`;
+      } else {
+        md += `# ${p1.title}\n`;
+        if (p1.description) md += `> ${p1.description}\n\n`;
+        
+        if (p1.headings && p1.headings.length > 0) {
+          p1.headings.forEach(h => {
+            const level = h.level === 'h1' ? '#' : h.level === 'h2' ? '##' : '###';
+            md += `${level} ${h.text}\n\n`;
           });
+        } else {
+          md += `*No structural headings detected. AI crawlers prefer semantic hierarchies to parse facts without computational friction.*\n\n`;
         }
         md += `## Technical Summary\n`;
-        md += `- Status: Real page crawled dynamically\n`;
-        md += `- Word Count: ${p2.wordCount} words\n\n`;
-      } else {
-        md += `# About Us | Fallback Page\n`;
-        md += `> Discover our core values, expert engineering team, and our commitment to content quality.\n\n`;
-        md += `## Technical Summary\n`;
-        md += `- Status: Simulated fallback route (not found or uncrawled)\n`;
-        md += `- Word Count: 310 words\n\n`;
+        md += `- Factual Density Score: ${results.analyzers?.contentStructure?.score || 0}/100\n`;
+        md += `- Word Count: ${p1.wordCount} words\n\n`;
       }
     }
 
-    // Render Page 3
-    if (pages.length > 2) {
-      const p3 = pages[2];
-      md += `[ GET ${p3.status || 200} ] ${p3.url}\n`;
-      md += `======================================================\n`;
-      if (p3.real) {
-        md += `# ${p3.title}\n`;
-        if (p3.description) md += `> ${p3.description}\n\n`;
-        if (p3.headings && p3.headings.length > 0) {
-          p3.headings.forEach(h => {
-            md += `### ${h.text}\n\n`;
-          });
+    // Render Subpages dynamically
+    if (pagesToShow.length > 1) {
+      for (let i = 1; i < pagesToShow.length; i++) {
+        const p = pagesToShow[i];
+        md += `[ GET ${p.status || 200} ] ${p.url}\n`;
+        md += `======================================================\n`;
+        
+        if (p.status !== undefined && p.status !== 200) {
+          md += `[ ❌ Extraction Failed ] Inaccessible or Timeout\n\n`;
+          md += `Extraction Failed: Page returned HTTP ${p.status} or timed out.\n`;
+          if (p.status === 403) {
+            md += `> AI agents and scrapers were blocked from accessing this URL (HTTP 403 Forbidden). Budget-constrained AI engines will ignore this page, hurting your Answer Engine visibility.\n\n`;
+          } else if (p.status === 404) {
+            md += `> This route returned HTTP 404 Not Found. Dead links waste search crawl budgets and block ingestion pipelines.\n\n`;
+          } else {
+            md += `> The page returned an HTTP error or timed out during crawling. This indicates server-side bottlenecks or anti-scraping checks blocking automatic extraction.\n\n`;
+          }
+        } else if (p.real) {
+          md += `# ${p.title}\n`;
+          if (p.description) md += `> ${p.description}\n\n`;
+          if (p.headings && p.headings.length > 0) {
+            p.headings.forEach(h => {
+              const level = h.level === 'h1' ? '#' : h.level === 'h2' ? '##' : '###';
+              md += `${level} ${h.text}\n\n`;
+            });
+          }
+          md += `## Technical Summary\n`;
+          md += `- Status: Real page crawled dynamically\n`;
+          md += `- Word Count: ${p.wordCount} words\n\n`;
+        } else {
+          // Fallback padded pages
+          md += `# ${p.title || 'Fallback Page'}\n`;
+          if (p.description) md += `> ${p.description}\n\n`;
+          md += `## Technical Summary\n`;
+          md += `- Status: Simulated fallback route (not found or uncrawled)\n`;
+          md += `- Word Count: ${p.wordCount || 300} words\n\n`;
         }
-        md += `## Technical Summary\n`;
-        md += `- Status: Real page crawled dynamically\n`;
-        md += `- Word Count: ${p3.wordCount} words\n\n`;
-      } else {
-        md += `# Blog & Resources | Fallback Page\n`;
-        md += `> Get the latest strategies on Answer Engine Optimization (AEO) and semantic markup integration.\n\n`;
-        md += `## Technical Summary\n`;
-        md += `- Status: Simulated fallback route (not found or uncrawled)\n`;
-        md += `- Word Count: 520 words\n\n`;
       }
     }
 
@@ -290,8 +293,8 @@ const AIVisualize = ({ user, onUserUpdate, onLogout }) => {
 
     // Render Locked Pages indicator based on real links count
     const detected = results.detectedLinks || [];
-    // Filter out scanned subpages to see which ones are locked
-    const crawledUrls = pages.map(p => {
+    // Filter out scanned subpages to see which ones are locked (not shown in current ceiling slice)
+    const shownUrls = pagesToShow.map(p => {
       try {
         const cleanObj = new URL(p.url);
         cleanObj.hash = '';
@@ -304,7 +307,7 @@ const AIVisualize = ({ user, onUserUpdate, onLogout }) => {
       }
     });
 
-    const lockedLinks = detected.filter(link => !crawledUrls.includes(link));
+    const lockedLinks = detected.filter(link => !shownUrls.includes(link));
 
     if (lockedLinks.length > 0) {
       md += `[ 🔒 Locked - Pro Upgrade Required ] Remaining website pages ignored\n`;
@@ -367,8 +370,12 @@ const AIVisualize = ({ user, onUserUpdate, onLogout }) => {
   };
 
   const edge = getEdgeDiagnostics();
-  const totalInternalLinks = results?.analyzers?.technicalFoundation?.findings?.crawlability?.details?.internalLinks || 0;
-  const remainingPages = Math.max(0, totalInternalLinks - 3);
+  const tier = user ? user.subscription?.type : 'free';
+  const pageCeiling = tier === 'visualize_enterprise' || tier === 'enterprise' ? 100 : (tier === 'visualize_pro' || tier === 'pro' ? 20 : 3);
+  
+  const totalDetectedLinks = results?.detectedLinks?.length || 0;
+  const pagesAudited = Math.min(pageCeiling, totalDetectedLinks + 1);
+  const remainingPagesCount = Math.max(0, totalDetectedLinks + 1 - pagesAudited);
 
   return (
     <div className="min-h-screen bg-dark-950 text-white flex flex-col font-sans">
@@ -548,16 +555,20 @@ const AIVisualize = ({ user, onUserUpdate, onLogout }) => {
                     <div className="pl-6 space-y-1 font-mono text-dark-400">
                       <div className="flex items-center gap-2 text-green-400">
                         <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
-                        <span>[GET] Page 1 of 3: Probing primary path...</span>
+                        <span>[GET] Page 1 of {pageCeiling}: Probing primary path...</span>
                       </div>
-                      <div className="flex items-center gap-2 text-green-400">
-                        <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
-                        <span>[GET] Page 2 of 3: Resolving secondary route...</span>
-                      </div>
-                      <div className="flex items-center gap-2 text-green-400">
-                        <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
-                        <span>[GET] Page 3 of 3: Resolving tertiary route...</span>
-                      </div>
+                      {pageCeiling > 1 && (
+                        <div className="flex items-center gap-2 text-green-400">
+                          <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                          <span>[GET] Page 2 of {pageCeiling}: Resolving secondary route...</span>
+                        </div>
+                      )}
+                      {pageCeiling > 2 && (
+                        <div className="flex items-center gap-2 text-green-400">
+                          <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                          <span>[GET] Page 3 of {pageCeiling}: Resolving tertiary route...</span>
+                        </div>
+                      )}
                       <div className="flex items-center gap-2 text-green-400">
                         <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
                         <span>[GET] /robots.txt (Extracting user-agent list)</span>
@@ -566,10 +577,12 @@ const AIVisualize = ({ user, onUserUpdate, onLogout }) => {
                         <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
                         <span>[GET] /llms.txt (Probing AI-shortcut directories)</span>
                       </div>
-                      <div className="flex items-center gap-2 text-dark-500">
-                        <span className="w-2 h-2 rounded-full bg-yellow-600 animate-pulse"></span>
-                        <span>[🔒 Locked - Free Tier] remaining website pages ignored</span>
-                      </div>
+                      {pageCeiling < 100 && (
+                        <div className="flex items-center gap-2 text-dark-500">
+                          <span className="w-2 h-2 rounded-full bg-yellow-600 animate-pulse"></span>
+                          <span>[🔒 Locked - {user ? 'Upgrade to Pro/Enterprise' : 'Register/Upgrade'}] remaining website pages ignored</span>
+                        </div>
+                      )}
                     </div>
                   </div>
                 )}
@@ -591,6 +604,24 @@ const AIVisualize = ({ user, onUserUpdate, onLogout }) => {
         {/* Diagnostic Workspace (Results) */}
         {results && !scanning && (
           <div className="w-full flex flex-col gap-8 animate-fade-in">
+            {/* Sleek Overlay Card for Anonymous User Lockout */}
+            {!user && remainingScans <= 0 && (
+              <div className="bg-gradient-to-r from-red-950/20 via-primary-950/20 to-red-950/20 border border-primary-500/30 rounded-2xl p-8 text-center shadow-glow-lg">
+                <h3 className="text-xl font-bold text-white mb-2">
+                  🔒 Public Scan Limit Reached
+                </h3>
+                <p className="text-sm text-dark-300 mb-6 max-w-xl mx-auto">
+                  Want to analyze up to 3 pages for hidden architectural errors and unlock free single-page optimization auditing? Register your free account now.
+                </p>
+                <button
+                  onClick={() => { setAuthPurpose('signin'); setShowAuthModal(true); }}
+                  className="bg-primary-500 hover:bg-primary-600 text-white font-bold text-sm px-8 py-3.5 rounded-xl transition-all shadow-glow"
+                >
+                  Register Free Account
+                </button>
+              </div>
+            )}
+
             {/* Scanned URL header details */}
             <div className="bg-dark-900 border border-dark-800 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 text-left shadow-lg">
               <div>
@@ -645,6 +676,33 @@ const AIVisualize = ({ user, onUserUpdate, onLogout }) => {
                     {renderReconstructedMarkdown()}
                   </pre>
                 </div>
+
+                {remainingPagesCount > 0 && (
+                  <div className="border-t border-dark-800 bg-dark-950/50 p-6">
+                    <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                      <div>
+                        <div className="flex items-center gap-2 text-yellow-500 text-xs font-bold uppercase tracking-wider mb-1">
+                          <Lock size={12} />
+                          Locked Pages ({remainingPagesCount} Remaining)
+                        </div>
+                        <h4 className="text-sm font-bold text-white mb-1">
+                          Showing {pagesAudited} of {totalDetectedLinks + 1} pages. Upgrade to view full crawl outputs.
+                        </h4>
+                        <p className="text-xs text-dark-400 max-w-xl">
+                          {tier === 'free' 
+                            ? `Free tier is capped at 3 pages. Upgrade to Visualizer Pro to unlock up to 20 pages on ${results.url}.` 
+                            : `Visualize Pro is capped at 20 pages. Upgrade to Visualize Enterprise to unlock up to 100 pages.`}
+                        </p>
+                      </div>
+                      <button
+                        onClick={() => setShowPricingModal(true)}
+                        className="bg-primary-500 hover:bg-primary-600 text-white font-semibold text-xs px-4 py-2.5 rounded-lg transition-all"
+                      >
+                        Upgrade Subscription
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 
@@ -710,22 +768,22 @@ const AIVisualize = ({ user, onUserUpdate, onLogout }) => {
             {/* Inter-App CTA Upsell Bridge */}
             <div className="bg-dark-900 border border-primary-500/30 rounded-2xl p-8 text-left shadow-glow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-6 transition-all duration-300">
               <div className="flex-1">
-                <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold text-primary-400 tracking-wider uppercase bg-primary-500/10 border border-primary-500/20 px-2.5 py-1 rounded-full mb-3 shadow-sm">
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold text-yellow-500 tracking-wider uppercase bg-yellow-500/10 border border-yellow-500/20 px-2.5 py-1 rounded-full mb-3 shadow-sm">
                   <Sparkles size={10} />
-                  Free Tier Limit Reached
+                  Unlock Full AEO Audit Suite
                 </span>
                 <h3 className="text-xl font-bold text-white mb-2">
-                  Diagnostic complete. 3 pages and AI markdowns scanned.
+                  Ready to audit your entire website's search readiness?
                 </h3>
                 <p className="text-xs text-dark-300 leading-relaxed max-w-xl">
-                  AI Visualize free tier only audits the first 3 pages. {remainingPages > 0 ? `${remainingPages} additional pages were detected on this domain.` : 'Ready to map your full domain?'} Launch **AIOptimize** to audit your entire website's E-E-A-T score, run 5 deep analyzers, and download professional PDF reports.
+                  AI Visualize shows how AI search crawlers index and structure your pages. Upgrade to **AIOptimize** to perform full prescriptive site-level E-E-A-T scoring, analyze natural language search query intent matches, and download professional PDF reports.
                 </p>
               </div>
               <button
                 onClick={handleUpsellClick}
-                className="bg-primary-500 hover:bg-primary-600 text-white font-bold text-sm px-6 py-3.5 rounded-xl transition-all shadow-glow hover:shadow-glow-lg whitespace-nowrap self-stretch md:self-auto text-center"
+                className="bg-yellow-500 hover:bg-yellow-600 text-black font-extrabold text-sm px-6 py-3.5 rounded-xl transition-all shadow-glow hover:shadow-glow-lg whitespace-nowrap self-stretch md:self-auto text-center"
               >
-                👉 Launch AIOptimize to Fix Blockers
+                👉 Launch AIOptimize Suite
               </button>
             </div>
           </div>
@@ -740,6 +798,14 @@ const AIVisualize = ({ user, onUserUpdate, onLogout }) => {
         isOpen={showAuthModal}
         onClose={() => setShowAuthModal(false)}
         onSuccess={handleAuthSuccess}
+      />
+
+      {/* Pricing Modal */}
+      <PricingModal
+        isOpen={showPricingModal}
+        onClose={() => setShowPricingModal(false)}
+        initialTab="subscription"
+        user={user}
       />
     </div>
   );

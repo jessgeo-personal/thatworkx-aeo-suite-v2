@@ -9,6 +9,8 @@ const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
 
 // Price IDs from Stripe Dashboard (set in .env)
 const PRICE_IDS = {
+  VISUALIZE_PRO: process.env.STRIPE_PRICE_VISUALIZE_PRO,
+  VISUALIZE_ENTERPRISE: process.env.STRIPE_PRICE_VISUALIZE_ENTERPRISE,
   PRO_MONTHLY: process.env.STRIPE_PRICE_PRO_MONTHLY,
   PRO_ANNUAL: process.env.STRIPE_PRICE_PRO_ANNUAL
 };
@@ -242,9 +244,19 @@ async function handleWebhookEvent(event, User) {
           ? new Date(subscription.current_period_end * 1000)
           : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
         
+        const priceId = subscription.items.data[0]?.price?.id;
+        let calculatedTier = 'pro';
+        if (priceId === process.env.STRIPE_PRICE_VISUALIZE_PRO) {
+          calculatedTier = 'visualize_pro';
+        } else if (priceId === process.env.STRIPE_PRICE_VISUALIZE_ENTERPRISE) {
+          calculatedTier = 'visualize_enterprise';
+        } else if (priceId === process.env.STRIPE_PRICE_PRO_MONTHLY || priceId === process.env.STRIPE_PRICE_PRO_ANNUAL) {
+          calculatedTier = 'pro';
+        }
+        
         user.subscription.stripeSubscriptionId = subscriptionId;
         user.subscription.stripeCustomerId = session.customer;
-        user.subscription.type = 'pro';
+        user.subscription.type = calculatedTier;
         user.subscription.status = 'active';
         user.subscription.startDate = startDate;
         user.subscription.endDate = endDate;
@@ -286,7 +298,11 @@ async function handleWebhookEvent(event, User) {
         console.log(`   - Detected PriceId: ${priceId}`);
         
         let newTier = 'free';
-        if (priceId === process.env.STRIPE_PRICE_PRO_MONTHLY || priceId === process.env.STRIPE_PRICE_PRO_ANNUAL) {
+        if (priceId === process.env.STRIPE_PRICE_VISUALIZE_PRO) {
+          newTier = 'visualize_pro';
+        } else if (priceId === process.env.STRIPE_PRICE_VISUALIZE_ENTERPRISE) {
+          newTier = 'visualize_enterprise';
+        } else if (priceId === process.env.STRIPE_PRICE_PRO_MONTHLY || priceId === process.env.STRIPE_PRICE_PRO_ANNUAL) {
           newTier = 'pro';
         }
         console.log(`   - Calculated New Tier: ${newTier}`);

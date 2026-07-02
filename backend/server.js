@@ -146,10 +146,13 @@ app.post(`${API_PREFIX}/analyze`,
       console.log(`Starting analysis for ${url} by ${userEmail}`);
       
       // Determine premium status for analyzer restrictions
-      const isPremium = req.user ? req.user.hasActiveSubscription() : false;
+      const isPremium = req.user ? req.user.hasPremiumAIOptimizeAccess() : false;
 
       // Run complete analysis
-      const result = await runCompleteAnalysis(url, targetKeywords, { isPremium });
+      const result = await runCompleteAnalysis(url, targetKeywords, { 
+        isPremium, 
+        subscriptionType: req.user ? req.user.subscription.type : 'free' 
+      });
       
       if (!result.success) {
         // Analysis failed - pass through detailed error info including blocking detection
@@ -179,6 +182,13 @@ app.post(`${API_PREFIX}/analyze`,
         url,
         targetKeywords,
         overallScore: result.overallScore,
+        overallGrade: result.overallGrade,
+        recommendations: result.recommendations,
+        aiContextContent: result.aiContextContent,
+        llmsContent: result.llmsContent,
+        additionalPages: result.additionalPages,
+        detectedLinks: result.detectedLinks,
+        headings: result.headings,
         technicalFoundation: result.analyzers.technicalFoundation,
         contentStructure: result.analyzers.contentStructure,
         pageLevelEEAT: result.analyzers.pageLevelEEAT,

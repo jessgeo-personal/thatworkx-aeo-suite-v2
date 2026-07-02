@@ -42,7 +42,7 @@ const userSchema = new mongoose.Schema({
   subscription: {
     type: {
       type: String,
-      enum: ['free', 'pro', 'enterprise'], // CHANGED: Added pro, enterprise
+      enum: ['free', 'visualize_pro', 'visualize_enterprise', 'pro', 'enterprise'],
       default: 'free'
     },
     status: {
@@ -93,20 +93,27 @@ userSchema.methods.hasActiveSubscription = function() {
          new Date(this.subscription.endDate) > new Date();
 };
 
+userSchema.methods.hasPremiumAIOptimizeAccess = function() {
+  return ['pro', 'enterprise'].includes(this.subscription.type) && this.hasActiveSubscription();
+};
+
 // Method to get daily limit based on subscription
 userSchema.methods.getDailyLimit = function() {
+  const hasActive = this.hasActiveSubscription();
+  const tier = this.subscription.type;
+
   // Fix: Ensure Enterprise strictly requires an active/grace subscription
-  if (this.subscription.type === 'enterprise' && this.hasActiveSubscription()) {
+  if (tier === 'enterprise' && hasActive) {
     // If a custom dailyLimit is set on the document, use it; otherwise use 999
     return (this.dailyLimit && this.dailyLimit > 50) ? this.dailyLimit : 999;
   }
   
-  if (this.subscription.type === 'pro' && this.hasActiveSubscription()) {
-    return 50; // Pro: 50 analyses/day
+  if ((tier === 'pro' || tier === 'visualize_pro' || tier === 'visualize_enterprise') && hasActive) {
+    return 50; // Pro & Standalone Visualize Tiers: 50 audits/day
   }
   
-  // Free tiers: 5 if verified, 3 if anonymous
-  return this.isVerified ? 5 : 3;
+  // Free tiers: 3 audits/day
+  return 3;
 };
 
 // Pre-save hook to ensure the dailyLimit field in the database 

@@ -30,7 +30,7 @@ describe('User Model: Subscription & Limit Logic', () => {
   describe('FEATURE: Enterprise Tier Enforcement', () => {
     // [RED]: Original logic granted 999 audits to 'enterprise' users even if expired.
     // [GREEN]: Now strictly checks hasActiveSubscription() before granting high limits.
-    test('User with EXPIRED Enterprise status must fallback to standard verified limit (5)', async () => {
+    test('User with EXPIRED Enterprise status must fallback to standard registered limit (3)', async () => {
       const user = new User({
         email: 'expired-ent@test.com',
         country: 'United Arab Emirates',
@@ -42,7 +42,7 @@ describe('User Model: Subscription & Limit Logic', () => {
         }
       });
       
-      expect(user.getDailyLimit()).toBe(5);
+      expect(user.getDailyLimit()).toBe(3);
     });
 
     test('User with ACTIVE Enterprise status should receive 999 audits (or custom limit)', async () => {
@@ -94,8 +94,8 @@ describe('User Model: Subscription & Limit Logic', () => {
 
   describe('FEATURE: Verified User Limits', () => {
     // [RED]: Static 'dailyLimit' field in DB was hardcoded to 3 and never updated on verification.
-    // [GREEN]: User model now grants 5 audits for verified users and 3 for anonymous/unverified.
-    test('Unverified users should be restricted to the anonymous limit (3)', async () => {
+    // [GREEN]: User model now grants 3 audits for verified users.
+    test('Unverified users should be restricted to the registered free limit (3)', async () => {
       const user = new User({
         email: 'unverified@test.com',
         country: 'United Arab Emirates',
@@ -105,14 +105,14 @@ describe('User Model: Subscription & Limit Logic', () => {
       expect(user.getDailyLimit()).toBe(3);
     });
 
-    test('Verified users should be granted the registered user limit (5)', async () => {
+    test('Verified users should be granted the registered user limit (3)', async () => {
       const user = new User({
         email: 'verified@test.com',
         country: 'United Arab Emirates',
         isVerified: true
       });
       
-      expect(user.getDailyLimit()).toBe(5);
+      expect(user.getDailyLimit()).toBe(3);
     });
   });
 
@@ -127,13 +127,13 @@ describe('User Model: Subscription & Limit Logic', () => {
       });
 
       await user.save();
-      expect(user.dailyLimit).toBe(3); // Initial anonymous state
+      expect(user.dailyLimit).toBe(3); // Initial registered state
 
       user.isVerified = true;
       await user.save();
 
       // Verify that the hook correctly synced the field
-      expect(user.dailyLimit).toBe(5);
+      expect(user.dailyLimit).toBe(3);
     });
   });
 
@@ -165,6 +165,98 @@ describe('User Model: Subscription & Limit Logic', () => {
       const savedUser = await User.findOne({ email: 'grandfather@test.com' });
       expect(savedUser.subscription.analyzerLimits.get('technical')).toBe(75);
       expect(savedUser.subscription.analyzerLimits.get('siteEEAT')).toBe(10);
+    });
+  });
+
+  describe('FEATURE: Standalone AI Visualize Tiers', () => {
+    test('User with ACTIVE visualize_pro status should receive 50 audits', async () => {
+      const user = new User({
+        email: 'active-vis-pro@test.com',
+        country: 'United Arab Emirates',
+        subscription: {
+          type: 'visualize_pro',
+          status: 'active',
+          endDate: new Date(Date.now() + 86400000)
+        }
+      });
+      
+      expect(user.getDailyLimit()).toBe(50);
+    });
+
+    test('User with ACTIVE visualize_enterprise status should receive 50 audits', async () => {
+      const user = new User({
+        email: 'active-vis-ent@test.com',
+        country: 'United Arab Emirates',
+        subscription: {
+          type: 'visualize_enterprise',
+          status: 'active',
+          endDate: new Date(Date.now() + 86400000)
+        }
+      });
+      
+      expect(user.getDailyLimit()).toBe(50);
+    });
+  });
+
+  describe('FEATURE: Premium AIOptimize Access Guardrails', () => {
+    test('User with ACTIVE visualize_pro status should NOT have premium AIOptimize access', async () => {
+      const user = new User({
+        email: 'active-vis-pro@test.com',
+        subscription: {
+          type: 'visualize_pro',
+          status: 'active',
+          endDate: new Date(Date.now() + 86400000)
+        }
+      });
+      expect(user.hasPremiumAIOptimizeAccess()).toBe(false);
+    });
+
+    test('User with ACTIVE visualize_enterprise status should NOT have premium AIOptimize access', async () => {
+      const user = new User({
+        email: 'active-vis-ent@test.com',
+        subscription: {
+          type: 'visualize_enterprise',
+          status: 'active',
+          endDate: new Date(Date.now() + 86400000)
+        }
+      });
+      expect(user.hasPremiumAIOptimizeAccess()).toBe(false);
+    });
+
+    test('User with ACTIVE pro status should have premium AIOptimize access', async () => {
+      const user = new User({
+        email: 'active-pro@test.com',
+        subscription: {
+          type: 'pro',
+          status: 'active',
+          endDate: new Date(Date.now() + 86400000)
+        }
+      });
+      expect(user.hasPremiumAIOptimizeAccess()).toBe(true);
+    });
+
+    test('User with ACTIVE enterprise status should have premium AIOptimize access', async () => {
+      const user = new User({
+        email: 'active-ent@test.com',
+        subscription: {
+          type: 'enterprise',
+          status: 'active',
+          endDate: new Date(Date.now() + 86400000)
+        }
+      });
+      expect(user.hasPremiumAIOptimizeAccess()).toBe(true);
+    });
+
+    test('User with EXPIRED pro status should NOT have premium AIOptimize access', async () => {
+      const user = new User({
+        email: 'expired-pro@test.com',
+        subscription: {
+          type: 'pro',
+          status: 'expired',
+          endDate: new Date(Date.now() - 86400000)
+        }
+      });
+      expect(user.hasPremiumAIOptimizeAccess()).toBe(false);
     });
   });
 });

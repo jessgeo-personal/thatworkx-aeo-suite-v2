@@ -102,4 +102,39 @@ describe('Main Analyzer Orchestrator', () => {
     expect(analyzeSiteLevelEEAT).toHaveBeenCalled();
     expect(result.analyzers.siteLevelEEAT).toBeDefined();
   });
+
+  it('should use a page ceiling of at least 20 for free users to process subpages', async () => {
+    // Create a mock Cheerio page fetch result with 25 internal links
+    const cheerioMock = jest.fn((selector) => {
+      if (selector === 'a[href]') {
+        return {
+          each: (callback) => {
+            for (let i = 1; i <= 25; i++) {
+              // Pass the path as the element so $(el) gets it
+              callback(i, `/subpage-${i}`);
+            }
+          }
+        };
+      }
+      // Handle $(el) wrapping
+      if (typeof selector === 'string' && selector.startsWith('/subpage-')) {
+        return {
+          attr: (name) => name === 'href' ? selector : ''
+        };
+      }
+      return { length: 0, attr: () => '' };
+    });
+
+    fetchPage.mockResolvedValue({
+      $: cheerioMock,
+      html: '<html></html>',
+      blockDetection: { isBlocked: false }
+    });
+
+    // Run with default options (free)
+    const result = await runCompleteAnalysis(mockUrl, [], { subscriptionType: 'free' });
+    
+    // It should crawl homepage + 19 subpages = 20 total pages (which means additionalPages should have 19 subpages)
+    expect(result.additionalPages.length).toBe(19);
+  });
 });

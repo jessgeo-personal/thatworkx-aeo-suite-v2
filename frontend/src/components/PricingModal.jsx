@@ -264,109 +264,186 @@ const PricingModal = ({ isOpen, onClose, initialTab = 'subscription', user = nul
                       <p className="text-dark-400">Loading subscription plans...</p>
                     </div>
                   ) : (
-                    <div className="grid md:grid-cols-3 gap-6 mb-6">
-                      {/* Free Plan - Still Static as it is not a Stripe plan */}
-                      <div className="relative bg-dark-900 border border-dark-700 rounded-xl p-6 transition-all">
-                        <div className="text-center mb-6">
-                          <div className="inline-flex items-center justify-center w-12 h-12 bg-primary-500/10 rounded-full mb-4">
-                            <Sparkles className="w-6 h-6 text-primary-500" />
-                          </div>
-                          <h3 className="text-xl font-bold text-white mb-2">Free</h3>
-                          <div className="flex items-baseline justify-center gap-1">
-                            <span className="text-4xl font-bold text-white">$0</span>
-                            <span className="text-dark-400">/month</span>
-                          </div>
-                        </div>
-                        <ul className="space-y-3 mb-6">
-                          <li className="flex items-start gap-2 text-sm">
-                            <Check size={16} className="text-green-500 mt-0.5 flex-shrink-0" />
-                            <span className="text-dark-300">10 analyses per day</span>
-                          </li>
-                          <li className="flex items-start gap-2 text-sm">
-                            <Check size={16} className="text-green-500 mt-0.5 flex-shrink-0" />
-                            <span className="text-dark-300">All 8 analyzers</span>
-                          </li>
-                          <li className="flex items-start gap-2 text-sm">
-                            <Check size={16} className="text-green-500 mt-0.5 flex-shrink-0" />
-                            <span className="text-dark-300">Basic recommendations</span>
-                          </li>
-                        </ul>
-                        <button
-                          disabled
-                          className="w-full py-3 font-semibold rounded-lg bg-dark-800 text-dark-500 cursor-not-allowed"
-                        >
-                          Current Plan
-                        </button>
-                      </div>
-
-                      {/* Dynamic Stripe Plans */}
-                      {plans.map((plan) => {
-                        const isAnnual = plan.interval === 'year';
-                        return (
-                          <div
-                            key={plan.id}
-                            className={`relative bg-dark-900 border rounded-xl p-6 transition-all ${
-                              isAnnual
-                                ? 'border-primary-500 shadow-lg shadow-primary-500/20'
-                                : 'border-dark-700 hover:border-dark-600'
-                            }`}
-                          >
-                            {isAnnual && (
-                              <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 bg-primary-500 rounded-full text-xs font-bold text-white">
-                                Best Value
-                              </div>
-                            )}
-
+                    <div className="space-y-12">
+                      {/* Visualize Section */}
+                      <div>
+                        <h3 className="text-xl font-bold text-white mb-2 flex items-center gap-2">
+                          <span className="w-2.5 h-2.5 rounded-full bg-primary-500"></span>
+                          AI Visualize Standalone Tiers
+                        </h3>
+                        <p className="text-dark-400 mb-6 text-sm">
+                          Frictionless content reflections for Answer Engine Optimization (AEO).
+                        </p>
+                        
+                        <div className="grid md:grid-cols-3 gap-6">
+                          {/* Free Plan */}
+                          <div className="relative bg-dark-900 border border-dark-700 rounded-xl p-6 transition-all">
                             <div className="text-center mb-6">
                               <div className="inline-flex items-center justify-center w-12 h-12 bg-primary-500/10 rounded-full mb-4">
-                                <Rocket className="w-6 h-6 text-primary-500" />
+                                <Sparkles className="w-6 h-6 text-primary-500" />
                               </div>
-                              <h3 className="text-xl font-bold text-white mb-2">
-                                {plan.name}
-                              </h3>
+                              <h3 className="text-xl font-bold text-white mb-2">Free Scan</h3>
                               <div className="flex items-baseline justify-center gap-1">
-                                <span className="text-4xl font-bold text-white">
-                                  ${plan.price}
-                                </span>
-                                <span className="text-dark-400">/{plan.interval}</span>
+                                <span className="text-4xl font-bold text-white">$0</span>
+                                <span className="text-dark-400">/month</span>
                               </div>
                             </div>
-
                             <ul className="space-y-3 mb-6">
-                              {plan.features.map((feature, i) => (
-                                <li key={i} className="flex items-start gap-2 text-sm">
-                                  <Check size={16} className="text-green-500 mt-0.5 flex-shrink-0" />
-                                  <span className="text-dark-300">{feature}</span>
-                                </li>
-                              ))}
+                              <li className="flex items-start gap-2 text-sm">
+                                <Check size={16} className="text-green-500 mt-0.5 flex-shrink-0" />
+                                <span className="text-dark-300">1 scan/day (anonymous)</span>
+                              </li>
+                              <li className="flex items-start gap-2 text-sm">
+                                <Check size={16} className="text-green-500 mt-0.5 flex-shrink-0" />
+                                <span className="text-dark-300">3 scans/day (with register)</span>
+                              </li>
+                              <li className="flex items-start gap-2 text-sm">
+                                <Check size={16} className="text-green-500 mt-0.5 flex-shrink-0" />
+                                <span className="text-dark-300">Max 3 unique page paths</span>
+                              </li>
+                              <li className="flex items-start gap-2 text-sm">
+                                <Check size={16} className="text-green-500 mt-0.5 flex-shrink-0" />
+                                <span className="text-dark-300">AI configs check (robots, llms)</span>
+                              </li>
                             </ul>
-
                             <button
-                              disabled={checkingOut || isProOrHigher}
-                              onClick={() => handleSubscribe(plan.priceId)}
-                              className={`w-full py-3 font-semibold rounded-lg transition-all flex items-center justify-center gap-2 ${
-                                isAnnual
-                                  ? 'bg-primary-500 hover:bg-primary-600 text-white shadow-lg'
-                                  : 'bg-dark-800 hover:bg-dark-700 text-white border border-dark-700'
-                              } disabled:opacity-50 disabled:cursor-not-allowed`}
+                              disabled
+                              className="w-full py-3 font-semibold rounded-lg bg-dark-800 text-dark-500 cursor-not-allowed"
                             >
-                              {checkingOut ? (
-                                <>
-                                  <Loader2 className="w-4 h-4 animate-spin" />
-                                  Processing...
-                                </>
-                              ) : isProOrHigher ? (
-                                'Already Subscribed'
-                              ) : (
-                                <>
-                                  <CreditCard className="w-4 h-4" />
-                                  Upgrade to Pro
-                                </>
-                              )}
+                              Current Plan
                             </button>
                           </div>
-                        );
-                      })}
+
+                          {/* Dynamic Visualize Plans */}
+                          {plans.filter(p => p.id.includes('visualize')).map((plan) => (
+                            <div
+                              key={plan.id}
+                              className="relative bg-dark-900 border border-dark-700 hover:border-dark-600 rounded-xl p-6 transition-all"
+                            >
+                              <div className="text-center mb-6">
+                                <div className="inline-flex items-center justify-center w-12 h-12 bg-primary-500/10 rounded-full mb-4">
+                                  <Rocket className="w-6 h-6 text-primary-500" />
+                                </div>
+                                <h3 className="text-xl font-bold text-white mb-2">
+                                  {plan.name}
+                                </h3>
+                                <div className="flex items-baseline justify-center gap-1">
+                                  <span className="text-4xl font-bold text-white">
+                                    ${plan.price}
+                                  </span>
+                                  <span className="text-dark-400">/{plan.interval}</span>
+                                </div>
+                              </div>
+                              <ul className="space-y-3 mb-6">
+                                {plan.features.map((feature, i) => (
+                                  <li key={i} className="flex items-start gap-2 text-sm">
+                                    <Check size={16} className="text-green-500 mt-0.5 flex-shrink-0" />
+                                    <span className="text-dark-300">{feature}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                              <button
+                                disabled={checkingOut || userSubscriptionType === plan.id}
+                                onClick={() => handleSubscribe(plan.priceId)}
+                                className="w-full py-3 font-semibold rounded-lg bg-dark-800 hover:bg-dark-700 text-white border border-dark-700 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                              >
+                                {checkingOut ? (
+                                  <>
+                                    <Loader2 className="w-4 h-4 animate-spin" />
+                                    Processing...
+                                  </>
+                                ) : userSubscriptionType === plan.id ? (
+                                  'Current Plan'
+                                ) : (
+                                  <>
+                                    <CreditCard className="w-4 h-4" />
+                                    Upgrade
+                                  </>
+                                )}
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Optimize Section */}
+                      <div>
+                        <h3 className="text-xl font-bold text-white mb-2 flex items-center gap-2">
+                          <span className="w-2.5 h-2.5 rounded-full bg-yellow-500"></span>
+                          AIOptimize Premium Bundles
+                        </h3>
+                        <p className="text-dark-400 mb-6 text-sm">
+                          Full prescriptive analysis, headless renderings, and Visualize Pro included.
+                        </p>
+                        
+                        <div className="grid md:grid-cols-2 gap-6">
+                           {plans.filter(p => p.id.includes('pro') && !p.id.includes('visualize')).map((plan) => {
+                            const isAnnual = plan.interval === 'year';
+                            const isCurrent = userSubscriptionType === 'pro' && ((isAnnual && plan.id === 'pro-annual') || (!isAnnual && plan.id === 'pro-monthly'));
+                            return (
+                              <div
+                                key={plan.id}
+                                className={`relative bg-dark-900 border rounded-xl p-6 transition-all ${
+                                  isAnnual
+                                    ? 'border-yellow-500/50 shadow-lg shadow-yellow-500/10'
+                                    : 'border-dark-700 hover:border-dark-600'
+                                }`}
+                              >
+                                {isAnnual && (
+                                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 bg-yellow-500 rounded-full text-xs font-bold text-black">
+                                    Best Value
+                                  </div>
+                                )}
+                                <div className="text-center mb-6">
+                                  <div className="inline-flex items-center justify-center w-12 h-12 bg-yellow-500/10 rounded-full mb-4">
+                                    <Sparkles className="w-6 h-6 text-yellow-500" />
+                                  </div>
+                                  <h3 className="text-xl font-bold text-white mb-2">
+                                    {plan.name}
+                                  </h3>
+                                  <div className="flex items-baseline justify-center gap-1">
+                                    <span className="text-4xl font-bold text-white">
+                                      ${plan.price}
+                                    </span>
+                                    <span className="text-dark-400">/{plan.interval}</span>
+                                  </div>
+                                </div>
+                                <ul className="space-y-3 mb-6">
+                                  {plan.features.map((feature, i) => (
+                                    <li key={i} className="flex items-start gap-2 text-sm">
+                                      <Check size={16} className="text-green-500 mt-0.5 flex-shrink-0" />
+                                      <span className="text-dark-300">{feature}</span>
+                                    </li>
+                                  ))}
+                                </ul>
+                                <button
+                                  disabled={checkingOut || isCurrent}
+                                  onClick={() => handleSubscribe(plan.priceId)}
+                                  className={`w-full py-3 font-semibold rounded-lg transition-all flex items-center justify-center gap-2 ${
+                                    isAnnual
+                                      ? 'bg-yellow-500 hover:bg-yellow-600 text-black shadow-lg font-bold'
+                                      : 'bg-dark-800 hover:bg-dark-700 text-white border border-dark-700'
+                                  } disabled:opacity-50 disabled:cursor-not-allowed`}
+                                >
+                                  {checkingOut ? (
+                                    <>
+                                      <Loader2 className="w-4 h-4 animate-spin" />
+                                      Processing...
+                                    </>
+                                  ) : isCurrent ? (
+                                    'Current Plan'
+                                  ) : (
+                                    <>
+                                      <CreditCard className="w-4 h-4" />
+                                      Upgrade Bundle
+                                    </>
+                                  )}
+                                </button>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
                     </div>
                   )}
 
@@ -380,12 +457,12 @@ const PricingModal = ({ isOpen, onClose, initialTab = 'subscription', user = nul
                   {/* Enterprise Plan Link */}
                   <div className="text-center py-4 border-t border-dark-700">
                     <p className="text-dark-300">
-                      For increased access to the Audit tool, opt for our{' '}
+                      For custom programmatic options, opt for our{' '}
                       <button
                         onClick={() => openLeadForm('Enterprise Plan', 'AEO Enterprise Plan', true)}
                         className="text-primary-500 hover:text-primary-400 underline font-semibold transition-colors"
                       >
-                        Enterprise Plan
+                        Enterprise Plans
                       </button>
                     </p>
                   </div>

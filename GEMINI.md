@@ -2,10 +2,55 @@
 
 ## 🎯 Product Overview
 * **Company:** Thatworkx Solutions L.L.C-FZ
-* **Core App:** aeo.thatworkx.com (Web App Platform)
-* **Business Context of App:** Building Content Optimization tools for Answer Engines like chatGPT, Claude, Gemini, perplexity and so on serving content creators, marketers, and web developers.
-* **Target User:** Content creators, marketers, web developers, creative agencies, product marketers, and automated systems that create content that should be referenced by Answer Engines.
-* **AI Visualize Tier Limits (Free Tier):** The public free tier scanner is limited to auditing the first 3 pages of a website plus AI-specific routing directories (robots.txt, llms.txt, ai-context.md). Remaining pages are locked under the free tier. Full site auditing and deep analyzers (Page-level and Site-level E-E-A-T, PDF export, etc.) require upgrading to the Pro or Enterprise bundle.
+* **Core Hub URL:** aeo.thatworkx.com (Web App Platform Gateway)
+* **Staging Hub URL:** aeo-stg.thatworkx.com (Isolated Validation Environment)
+* **Ecosystem Definition:** A unified Answer Engine Optimization (AEO) application suite hosting two distinct, firewalled user experiences under a single domain framework:
+    1. **AI Visualize (The Mirror):** A lightweight, zero-overhead reflection engine hosted on the public root domain to expose raw text visibility to LLM scrapers.
+    2. **AIOptimize (The Doctor):** A heavy, premium prescriptive engineering engine hosted inside the authenticated dashboard to repair technical bottlenecks and optimize keyword discovery.
+
+## 💳 Complete Tier, Monetization & Nudge Architecture
+
+Every scan action must evaluate user subscription context through the global session profile layer to enforce strict execution limits and display targeted user conversion nudges:
+
+### 1. Free Tier (Without Login)
+* **Context:** Anonymous public visitor landing on the root domain (`aeo.thatworkx.com`).
+* **AI Visualize Cap:** 1 scan review per day, capped at a maximum of 3 unique page paths. Always processes core configuration directories (`/robots.txt`, `/llms.txt`, and any `.md` file pathways exposed by robots.txt routing paths).
+* **AIOptimize Entitlement:** Zero (0) optimization calls permitted.
+* **Conversion Nudge Logic:** Upon completing the initial AI Visualize scan, lock the interface and display a sleek modal overlay: *"Want to analyze up to 3 pages for hidden architectural errors and unlock free single-page optimization auditing? Register your free account now."*
+
+### 2. Free Tier (With Login)
+* **Context:** Authenticated user operating under a baseline free profile schema ($0/mo).
+* **AI Visualize Cap:** Up to 3 full scan reviews per day, capped at a maximum of 3 unique page paths (including robots.txt, llms.txt, and linked markdown paths).
+* **AIOptimize Entitlement:** Entitled to 5 page-level optimization scans OR 1 site-level optimization crawl per day. 
+* **Cost Guardrail:** Site-level crawls performed on this tier must *never* invoke headless browsers or paid external lookup nodes(API Calls); they execute strictly as 1-second local text parses.
+* **Conversion Nudge Logic:** * *At the end of an AI Visualize scan:* Display an inline card highlighting remaining locked pages: *"This site has more than 3 pages. Upgrade to AI Visualize Pro to audit your complete web property map."*
+    * *At the end of an AIOptimize scan:* Trigger a dark glowing slide-out banner: *"Resolve technical rendering roadblocks automatically. Unlock high-volume headless rendering scans by updating to AIOptimize Pro (includes AI Visualize Pro for free)."*
+
+### 3. AI Visualize Pro Tier ($1 – $5 / month)
+* **Context:** Standalone visualization track subscription for content managers and copywriters tracking story alignment.
+* **AI Visualize Cap:** Up to 50 site-level scan reviews per day with a hard ceiling of 20 unique page paths. Page tracking calculation explicitly excludes root routing configs (`robots.txt`, `/llms.txt`, and listed `.md` pathways).
+* **AIOptimize Entitlement:** Entitled to 5 page-level optimization scans OR 1 site-level optimization crawl per day (restricted to local text-parsing infrastructure only).
+* **Cost Guardrail:** Site-level crawls performed on this tier must *never* invoke headless browsers or paid external lookup nodes(API Calls); they execute strictly as 1-second local text parses.
+* **Conversion Nudge Logic:**
+    * *Crawl Volumetrics:* If the crawler flags that the site contains more than 20 unique page URLs, dynamically render an account configuration notice: *"Your web presence has expanded past 20 pages. Upgrade to AI Visualize Enterprise to support 100-page maps."*
+    * *Cross-Sell:* Display a persistent upper accent line alongside text previews: *"Want to optimize this copy for Answer Engine references? Try AIOptimize Pro to access deep semantic engineering."*
+
+### 4. AI Visualize Enterprise Tier ($10 / month)
+* **Context:** Standalone high-volume programmatic visibility access pipeline for large publishing systems.
+* **AI Visualize Cap:** Up to 50 site-level scan reviews per day with an extended cap of 100 unique page paths (excluding root configuration assets). Unlocks dedicated endpoint authorization: `GET /api/v1/scan/content`.
+* **AIOptimize Entitlement:** Entitled to 5 page-level optimization scans OR 1 site-level optimization crawl per day (restricted to local text-parsing infrastructure).
+* **Conversion Nudge Logic:** If daily browser actions or external API requests hit 50 requests within a single 24-hour window, return error state payload or toggle banner: *"High-frequency tracking limit reached. Reach out directly to enterprise support to secure custom data bandwidth pipelines."*
+
+### 5. AIOptimize Pro Plan Bundle ($20 / month)
+* **Context:** Comprehensive premium optimization tier matching technical SEOs and engineering operations.
+* **App Entitlements:** Unlocks up to 50 premium site-level AIOptimize scans per day AND includes full AI Visualize Pro access (50 scans/day) as a free bundled perk. Crawl boundaries are capped at 20 unique pages per action (excluding root assets).
+* **Core Capabilities:** Full enablement of headless rendering engines (Puppeteer/Playwright) to measure Exposure Gaps and compile SSR blueprints.
+* **Conversion Nudge Logic:** Persistent navigation accent text reminds users of suite parity: *"You are running on a fully optimized unified plan. AI Visualize Pro capabilities are fully unlocked at $0 added cost."*
+
+### 6. AIOptimize Enterprise Plan Bundle ($100+ / month)
+* **Context:** Maximum scale automated programmatic suite tracking for enterprise software suites.
+* **App Entitlements:** Unlocks 100+ site-level AIOptimize scans per day alongside up to 50 site-level AI Visualize actions. Crawl ceilings support up to 100 unique pages per scan action (excluding root configuration assets). Unlocks full programmatic read/write access to both AIVisualize and AIOptimize webhook and API systems.
+* **Conversion Nudge Logic:** If programmatic execution boundaries scale beyond 100 concurrent actions, show profile billing message: *"Custom data volume pipeline active. Contact accounts to expand raw server provisioning nodes."*
 
 ## 🛠 Tech Stack & Environment
 * **Frontend:** React 19, Vite, Tailwind CSS.
@@ -13,16 +58,21 @@
 * **Database:** MongoDB (Local for Dev, Atlas for Staging/Prod).
 * **Infrastructure:** DigitalOcean App Platform, Cloudflare (DNS/Security), GitHub.
 * **Payment:** Stripe Integration (High Sensitivity).
+* **Payment Processing:** Stripe Node SDK Integration.
 * **Primary OS:** Windows PowerShell (Local Dev).
-* **Email Service:** Resend (Primary for transactional/notification emails).
+* **Email Service:** Resend API(Primary for transactional/notification emails).
 
 ## 🛡 High-Priority Guardrails
 1.  **NO AUTO-COMMIT:** Never commit code directly to `main`. Use the `dev` branch for all agentic work.
-2.  **IMPACT ANALYSIS:** You MUST use /plan before writing code. I am paranoid about feature overwrites. Outline which functions will be touched.
-3.  **SECRET PROTECTION:** Never modify or read files in the `/env` directory. Never hardcode Stripe or MongoDB credentials.
-4.  **MANUAL PROMOTION:** You operate ONLY in `dev` and `staging`. I (The Managing Director) will manually promote code to `PROD`.
+2.  **IMPACT ANALYSIS:** You MUST use /planning before writing code and save a descriptive blueprint to `./.gemini/plans/` before writing any functional application code. Identify feature drift vectors explicitly. I am paranoid about feature overwrites. Outline which functions will be touched.
+3. **ZERO-COST VISUALIZE RULE:** The AI Visualize scanning algorithm must never make calls to external LLM token pipelines or deploy virtual chrome rendering frameworks (Puppeteer/Playwright). It operates strictly via lightweight HTML fetches and raw string node extraction to guarantee absolute zero computational variable expense.
+4. **TIER ISOLATION PROTECTION:** Any programmatic leakage where a lower-tier user or a standalone Visualize subscriber triggers a premium headless browser rendering routine inside AIOptimize without checking Stripe transaction permissions is classified as critical financial code debt.
+5.  **SECRET PROTECTION:** Never modify or read files in the `/env` directory. Never hardcode Stripe or MongoDB credentials.
+6.  **MANUAL PROMOTION:** You operate ONLY in `dev` and `staging`. I (The Managing Director) will manually promote code to `main`.
 5.  **ADHERENCE:** Stricly adhere to the guidelines in this file, and do not hallucinate or skip steps.  If a deviation is required, ensure permission is first explcitly granted by me, the managing director.
-6. **NO MOCK FUNCTIONALITY:**  Never create a frontend that is not backed up with a fully functional backend.  Always ensure there is some real functionality with every frontend element as intended.  If mock or indirect functionality is implemented.  Inform me explicitly and advise a timeline on when it will be implemented, and why its not being down immediately.
+6. **NO MOCK FUNCTIONALITY:**  Never create a frontend that is not backed up with a fully functional backend.  Always ensure there is some real functionality with every frontend element as intended.  If mock or indirect functionality is implemented.  Inform me explicitly and advise a timeline on when it will be implemented, and why its not being down immediately.  Every user-facing UI interface item must anchor down to a fully operational backend endpoint. Mock structures are forbidden unless explicitly logged with an architectural timeline.
+7. **SEARCH OPTIMIZATION:** When doing searches, do not look into node-modules folders as these are usually filled with unnecessary files to search through and will save the process a lot of time.
+8. **API-FIRST Design:** Ensure when building, that the whole architecture should support a backend that supports authenticated API access wherever possible.  So split the frontend and backend logically to encapsulate API functions and data access and a frontend that can be modified in anyway to source and mold the output to fit any frontend to present the resulting data.  Ensure even the frontend is server-rendered as much as possible to ensure AI readability.
 
 ## 🤖 Agent Personas & Workflow
 ### 1. The Planner (Default Mode)
@@ -31,7 +81,7 @@
 * **Requirement:** Identify "Code Gaps" where new features might break existing logic.  Review Technical definitions and confirm if there are any new debt definitions that needs to be made to ensure future functionality and audits during dev and testing runs.
 * **Test Planning:** Every plan MUST include a detailed Test Plan section, specifying both unit tests for new logic and regression tests for existing modules.
 **Regression Strategy:** Explicitly outline which existing functionalities are at risk and how they will be verified (e.g., "Running full backend suite to ensure EEAT scoring parity").
-**Scoring Model (2026.05.22):**
+**AI Optimize Scoring Model (2026.05.22):**
 Discovery: Robots.txt (10%), Optimized Markdown (10%), Technical Foundation (20%)
 Clarity: Content Structure (20%), AI Visibility (10%)
 Trust: Page-Level EEAT (15%), Site-Level EEAT (15%)
@@ -46,11 +96,13 @@ Relevance: Query Match (Extra/0%)
 
 ### 2. The TDD Agent (Build Phase)
 * **Goal:** Ensure 0% regression and 100% feature coverage.
-* **Task:** Write a failing test for every new function before implementation.
+* **Task:** Write a failing validation test before generating any script adjustments. Run `npm run test:visual` inside the `/frontend` container to process Playwright visual verification layers and capture responsive layout bugs.
 * **Command:** Run `npm test` after every 'Green' phase to verify logic.
 * **Visual Verification:** For any UI/UX changes, run `npm run test:visual` in the frontend directory to run the visual regression checks and catch layout/overlap issues.
 * **Documentation Requirement:** Every new feature MUST include a corresponding update or new file in `.gemini/docs/` explaining its logic, status indicators (✅/❌/⚠️), and AEO impact.
 * **Regression Mandate:** Before committing, you MUST complete all relevant steps in `.gemini/docs/REGRESSION_CHECKLIST.md` to ensure no core functionality is broken.
+* **Agentic Versioning Protocol:** Every localized code adjustment cycle must systematically increment the build metadata index in `frontend/src/config/version.js` using the exact format: `YYYY.MM.DD.NNN`.
+* **Daily Quota Resets:** All daily caps and usage counters tracked inside MongoDB must clear and refresh systematically at **midnight server time**.
 
 
 ### 3. The Staging Auditor (Testing Phase)

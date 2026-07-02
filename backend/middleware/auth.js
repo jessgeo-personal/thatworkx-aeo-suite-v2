@@ -90,7 +90,7 @@ const checkUsageLimit = async (req, res, next) => {
     
     // Get user to determine daily limit
     const user = await User.findOne({ email: email.toLowerCase().trim() });
-    const dailyLimit = user ? user.getDailyLimit() : 3; // Default to anonymous limit
+    const dailyLimit = user ? user.getDailyLimit() : 1; // Default to anonymous limit (1)
     
     // Get today's usage
     const usage = await Usage.getTodayUsage(email);

@@ -66,24 +66,32 @@ const Dashboard = ({ user: userProp, onLogout: onLogoutProp }) => {
               if (historyData.success && historyData.analyses && historyData.analyses.length > 0) {
                 const latest = historyData.analyses[0];
                 setResult({
-                  url: latest.url,
-                  targetKeywords: latest.targetKeywords || [],
-                  overallScore: latest.overallScore,
-                  overallGrade: latest.overallGrade || (latest.overallScore >= 90 ? 'A' : latest.overallScore >= 80 ? 'B' : latest.overallScore >= 70 ? 'C' : latest.overallScore >= 60 ? 'D' : 'F'),
-                  analyzers: {
-                    technicalFoundation: latest.technicalFoundation,
-                    contentStructure: latest.contentStructure,
-                    pageLevelEEAT: latest.pageLevelEEAT,
-                    queryMatch: latest.queryMatch,
-                    aiVisibility: latest.aiVisibility,
-                    robotsTxt: latest.robotsTxt,
-                    markdownFiles: latest.markdownFiles,
-                    siteLevelEEAT: latest.siteLevelEEAT
+                  results: {
+                    url: latest.url,
+                    targetKeywords: latest.targetKeywords || [],
+                    overallScore: latest.overallScore,
+                    overallGrade: latest.overallGrade || (latest.overallScore >= 90 ? 'A' : latest.overallScore >= 80 ? 'B' : latest.overallScore >= 70 ? 'C' : latest.overallScore >= 60 ? 'D' : 'F'),
+                    analyzers: {
+                      technicalFoundation: latest.technicalFoundation,
+                      contentStructure: latest.contentStructure,
+                      pageLevelEEAT: latest.pageLevelEEAT,
+                      queryMatch: latest.queryMatch,
+                      aiVisibility: latest.aiVisibility,
+                      robotsTxt: latest.robotsTxt,
+                      markdownFiles: latest.markdownFiles,
+                      siteLevelEEAT: latest.siteLevelEEAT
+                    },
+                    recommendations: latest.recommendations || [],
+                    aiContextContent: latest.aiContextContent || null,
+                    llmsContent: latest.llmsContent || null,
+                    additionalPages: latest.additionalPages || [],
+                    detectedLinks: latest.detectedLinks || [],
+                    headings: latest.headings || [],
+                    processingTime: latest.processingTime,
+                    createdAt: latest.createdAt
                   },
-                  processingTime: latest.processingTime,
-                  createdAt: latest.createdAt
+                  analysisId: latest._id
                 });
-                setAnalysisId(latest._id);
               }
             }
           }
